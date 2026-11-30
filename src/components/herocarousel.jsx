@@ -121,7 +121,7 @@ function HeroCarousel({ trips, children }) {
                   {" "}
                   by{" "}
                   <Link to={`/u/${trip.author.uid}`}>
-                    {trip.author.name || "TravelEz traveler"}
+                    {trip.author.name || "TripFork traveler"}
                   </Link>
                 </>
               )}

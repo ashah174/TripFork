@@ -32,7 +32,7 @@ function Navbar() {
       }`}
     >
       <Link to="/" className="logo" onClick={() => setMenuOpen(false)}>
-        TravelEz
+        TripFork
       </Link>
 
       <button
