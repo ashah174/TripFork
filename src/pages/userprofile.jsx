@@ -69,7 +69,7 @@ function UserProfile() {
   }
 
   const { profile, itineraries, stats } = data;
-  const name = profile.name || "TravelEz traveler";
+  const name = profile.name || "TripFork traveler";
   const isMe = user?.uid === uid;
   const averageRating = formatRating(stats.averageRating);
   const isFollowing = data.isFollowing;

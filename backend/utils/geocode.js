@@ -3,7 +3,7 @@
 // https://operations.osmfoundation.org/policies/nominatim/
 
 const NOMINATIM_URL = "https://nominatim.openstreetmap.org/search";
-const USER_AGENT = "TravelEz/1.0 (+https://github.com/ashah174/TravelEz)";
+const USER_AGENT = "TripFork/1.0 (+https://github.com/ashah174/TripFork)";
 const MIN_INTERVAL_MS = 1100;
 const TIMEOUT_MS = 5000;
 

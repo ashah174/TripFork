@@ -105,7 +105,7 @@ function ItineraryCard({ itinerary, onDelete, showAuthor = true }) {
       {showAuthor && author?.uid && (
         <p className="card-author trip-card-author">
           by{" "}
-          <Link to={`/u/${author.uid}`}>{author.name || "TravelEz traveler"}</Link>
+          <Link to={`/u/${author.uid}`}>{author.name || "TripFork traveler"}</Link>
         </p>
       )}
 
