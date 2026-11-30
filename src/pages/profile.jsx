@@ -253,7 +253,7 @@ function Profile() {
             ) : (
               <div className="following-list">
                 {following.map((person) => {
-                  const personName = person.name || "TravelEz traveler";
+                  const personName = person.name || "TripFork traveler";
                   return (
                     <Link key={person.uid} to={`/u/${person.uid}`} className="following-chip">
                       {person.image ? (

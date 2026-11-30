@@ -11,6 +11,9 @@ const app = express();
 
 const allowedOrigins = [
   "http://localhost:5173",
+  "https://tripfork-nu.vercel.app",
+  "https://tripfork-anoks.vercel.app",
+  "https://tripfork-git-main-anoks.vercel.app",
   "https://travelez-nu.vercel.app",
   "https://travelez-anoks.vercel.app",
   "https://travelez-git-main-anoks.vercel.app",
@@ -38,7 +41,7 @@ app.use("/api/users", userRoutes);
 app.use("/api/geocode", geocodeRoutes);
 
 app.get("/", (req, res) => {
-  res.send("TravelEz backend is running");
+  res.send("TripFork backend is running");
 });
 
 mongoose

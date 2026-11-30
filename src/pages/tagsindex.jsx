@@ -9,7 +9,7 @@ const META_DESCRIPTION = "Browse trips by theme, from food and budget trips to r
 function TagsIndex() {
   const [counts, setCounts] = useState({});
 
-  usePageMeta("Browse Trips by Tag | TravelEz", META_DESCRIPTION);
+  usePageMeta("Browse Trips by Tag | TripFork", META_DESCRIPTION);
 
   useEffect(() => {
     let ignore = false;

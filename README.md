@@ -1,6 +1,6 @@
-# TravelEz
+# TripFork
 
-TravelEz is a travel itinerary sharing site built around copying real trips. Find a trip from someone who's actually been there, copy it to your account, and make it yours. You can also plan your own day by day, share it publicly, and follow other travelers. It works on desktop and can be installed on a phone like an app.
+TripFork is a travel itinerary sharing site built around copying real trips. Find a trip from someone who's actually been there, copy it to your account, and make it yours. You can also plan your own day by day, share it publicly, and follow other travelers. It works on desktop and can be installed on a phone like an app.
 
 ## What Works
 
