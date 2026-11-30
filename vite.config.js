@@ -10,8 +10,8 @@ export default defineConfig({
       registerType: 'autoUpdate',
       includeAssets: ['icons/apple-touch-icon.png'],
       manifest: {
-        name: 'TravelEz',
-        short_name: 'TravelEz',
+        name: 'TripFork',
+        short_name: 'TripFork',
         description: 'Copy real trips from real travelers and make them yours.',
         theme_color: '#004d51',
         background_color: '#fbf6ee',

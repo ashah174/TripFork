@@ -221,7 +221,7 @@ function ItineraryDetail() {
     <div className="trip-credits">
       {author?.uid && (
         <p>
-          by <Link to={`/u/${author.uid}`}>{author.name || "TravelEz traveler"}</Link>
+          by <Link to={`/u/${author.uid}`}>{author.name || "TripFork traveler"}</Link>
         </p>
       )}
       {inspiredBy && (
@@ -232,7 +232,7 @@ function ItineraryDetail() {
               {" "}
               by{" "}
               <Link to={`/u/${inspiredBy.author.uid}`}>
-                {inspiredBy.author.name || "TravelEz traveler"}
+                {inspiredBy.author.name || "TripFork traveler"}
               </Link>
             </>
           )}

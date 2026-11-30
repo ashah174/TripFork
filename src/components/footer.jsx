@@ -4,7 +4,7 @@ function Footer() {
   return (
     <footer className="site-footer">
       <Link to="/" className="logo">
-        TravelEz
+        TripFork
       </Link>
       <p>Made for wanderers.</p>
     </footer>

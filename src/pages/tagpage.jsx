@@ -20,7 +20,7 @@ function TagResults({ tag }) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
-  usePageMeta(`${heading} | TravelEz`, blurb);
+  usePageMeta(`${heading} | TripFork`, blurb);
 
   useEffect(() => {
     let ignore = false;
