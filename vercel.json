@@ -2,5 +2,13 @@
   "framework": "vite",
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
-  "rewrites": [{ "source": "/(.*)", "destination": "/index.html" }]
+  "functions": {
+    "api/trip-page.js": { "includeFiles": "dist/index.html", "maxDuration": 15 },
+    "api/sitemap.js": { "maxDuration": 60 }
+  },
+  "rewrites": [
+    { "source": "/itinerary/:id", "destination": "/api/trip-page?id=:id" },
+    { "source": "/sitemap.xml", "destination": "/api/sitemap" },
+    { "source": "/((?!api/).*)", "destination": "/index.html" }
+  ]
 }
