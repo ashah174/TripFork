@@ -1,0 +1,12 @@
+# Trip pages, tag pages and traveler profiles are public and meant to be found.
+# Signed-in pages are private to each traveler and have nothing to index.
+User-agent: *
+Allow: /
+Disallow: /api/
+Disallow: /create
+Disallow: /edit-itinerary/
+Disallow: /my-itineraries
+Disallow: /favorites
+Disallow: /profile
+
+Sitemap: https://tripfork-nu.vercel.app/sitemap.xml

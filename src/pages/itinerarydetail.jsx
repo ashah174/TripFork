@@ -23,6 +23,7 @@ import {
   hotelNameFrom,
   hotelSearchUrl,
 } from "../utils/booking";
+import { usePageMeta } from "../utils/usePageMeta";
 
 const TripMap = lazy(() => import("../components/tripmap"));
 
@@ -166,6 +167,14 @@ function ItineraryDetail() {
       console.error("Error deleting comment:", error);
     }
   };
+
+  usePageMeta(
+    itinerary?.title
+      ? `${itinerary.title}${itinerary.destination && !itinerary.title.includes(itinerary.destination) ? ` · ${itinerary.destination}` : ""} | TripFork`
+      : null,
+    itinerary?.description?.replace(/\s+/g, " ").trim().slice(0, 200) ||
+      (itinerary?.destination ? `A day-by-day trip plan for ${itinerary.destination} on TripFork.` : undefined)
+  );
 
   if (loading || !itinerary) {
     return (
