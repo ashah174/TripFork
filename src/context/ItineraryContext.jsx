@@ -8,6 +8,7 @@ import {
   updateItineraryPrivacy,
 } from "../services/api";
 import { useAuth } from "./AuthContext";
+import { EVENTS, track } from "../utils/analytics";
 
 const ItineraryContext = createContext();
 
@@ -92,6 +93,7 @@ export function ItineraryProvider({ children }) {
 
     try {
       const response = await updateItineraryPrivacy(id, newPrivacy);
+      if (newPrivacy) track(EVENTS.TRIP_PUBLISHED, { tripId: String(id) });
 
       setMyItineraries((prev) =>
         prev.map((item) => (getTripId(item) === String(id) ? response.data : item))

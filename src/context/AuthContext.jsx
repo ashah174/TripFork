@@ -1,7 +1,13 @@
 import { createContext, useContext, useEffect, useState } from "react";
-import { onAuthStateChanged, signInWithPopup, signOut } from "firebase/auth";
+import {
+  getAdditionalUserInfo,
+  onAuthStateChanged,
+  signInWithPopup,
+  signOut,
+} from "firebase/auth";
 import { auth, googleProvider } from "../firebase";
 import { syncMyProfile } from "../services/api";
+import { EVENTS, track } from "../utils/analytics";
 
 const ADMIN_EMAILS = [
   "akankshdivyananda@gmail.com",
@@ -40,7 +46,11 @@ export function AuthProvider({ children }) {
     return unsubscribe;
   }, []);
 
-  const signInWithGoogle = () => signInWithPopup(auth, googleProvider);
+  const signInWithGoogle = async () => {
+    const result = await signInWithPopup(auth, googleProvider);
+    if (getAdditionalUserInfo(result)?.isNewUser) track(EVENTS.SIGNUP);
+    return result;
+  };
   const logout = () => signOut(auth);
 
   const isAdmin = user
