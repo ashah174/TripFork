@@ -21,6 +21,7 @@ TripFork is a travel itinerary sharing site built around copying real trips. Fin
 - Sign in with Google
 - Favorite trips
 - Leave one rating and review per trip, then edit or delete it
+- Share a public trip with the phone's share sheet, or copy its link
 - View public profiles and follow other travelers
 
 **Design and phone app**
@@ -148,6 +149,27 @@ To add map coordinates to existing trips that don't have them, run `node scripts
 3. Open the **Network** address it prints on your phone.
 
 This sends requests to the live backend through your computer, so trips load. Google sign-in probably won't work at this address, and a full install needs an `https` site, so test those on the deployed site.
+
+## Analytics
+
+TripFork uses [Umami](https://umami.is) for privacy-friendly analytics. It sets no cookies, stores no personal data, and skips visitors who have Do Not Track turned on, so no cookie banner is needed. It is off until `VITE_UMAMI_WEBSITE_ID` is set.
+
+To turn it on:
+1. Create a free Umami Cloud account (or self-host Umami) and add the site, using the live domain.
+2. In Vercel, add `VITE_UMAMI_WEBSITE_ID` with the site's id under Project Settings > Environment Variables, then redeploy. For a self-hosted Umami, also set `VITE_UMAMI_SCRIPT_URL`.
+
+Page views are counted automatically. These events are tracked as well (defined in `src/utils/analytics.js`):
+
+| Event | When |
+| --- | --- |
+| `signup` | Someone signs in with Google for the first time |
+| `trip_created` | A trip is saved for the first time |
+| `trip_published` | A trip is switched to public |
+| `trip_shared` | A trip is sent through the share sheet |
+| `link_copied` | A trip's link is copied |
+| `trip_copied` | Someone copies a trip into their own account |
+
+Events never include names, emails, or user ids.
 
 ## How to Deploy
 
