@@ -2638,6 +2638,56 @@ img {
   display: none;
 }
 
+/* Share and Copy link, as outlined pills on the trip photo */
+.trip-share {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.trip-share-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 9px 16px;
+  border: 1px solid var(--on-dark-border);
+  border-radius: 999px;
+  background: var(--on-dark-subtle);
+  color: var(--on-dark);
+  font-size: 0.92rem;
+  font-weight: 600;
+  cursor: pointer;
+  backdrop-filter: blur(6px);
+}
+
+.trip-share-btn:hover {
+  background: rgba(255, 255, 255, 0.28);
+}
+
+.trip-share-btn:focus-visible {
+  outline: 2px solid var(--on-dark);
+  outline-offset: 2px;
+}
+
+.trip-share .form-error {
+  flex-basis: 100%;
+  margin: 0;
+  color: var(--on-dark);
+  overflow-wrap: anywhere;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
 /* Plan on the left, map staying in view on the right */
 .trip-body {
   display: grid;

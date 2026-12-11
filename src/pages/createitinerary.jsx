@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { useNavigate, useParams } from "react-router-dom";
+import { EVENTS, track } from "../utils/analytics";
 import {
   createItinerary,
   getItineraryById,
@@ -166,6 +167,7 @@ function CreateItinerary({ editMode = false }) {
           updateItineraryInState(response.data);
         } else {
           addItinerary(response.data);
+          track(EVENTS.TRIP_CREATED);
         }
         
 

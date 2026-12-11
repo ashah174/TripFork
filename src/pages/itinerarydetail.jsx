@@ -15,6 +15,8 @@ import { DEFAULT_TRIP_IMAGE, optimizedImageUrl } from "../utils/images";
 import { dayColor, getTripStops } from "../utils/stops";
 import { tagPath } from "../constants/tags";
 import PhotoGallery from "../components/photogallery";
+import ShareButton from "../components/sharebutton";
+import { EVENTS, track } from "../utils/analytics";
 
 const TripMap = lazy(() => import("../components/tripmap"));
 
@@ -204,6 +206,7 @@ function ItineraryDetail() {
     try {
       const response = await copyItinerary(id);
       addItinerary(response.data);
+      track(EVENTS.TRIP_COPIED, { tripId: id });
       navigate(`/edit-itinerary/${response.data._id}`);
     } catch (error) {
       console.error("Error copying itinerary:", error);
@@ -292,6 +295,13 @@ function ItineraryDetail() {
 
           {credits}
           {stats}
+          {itinerary.isPublic && (
+            <ShareButton
+              tripId={id}
+              title={itinerary.title}
+              destination={itinerary.destination}
+            />
+          )}
           {copyAction && <div className="trip-copy-inline">{copyAction}</div>}
         </div>
       </header>
