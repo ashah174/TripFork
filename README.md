@@ -152,11 +152,9 @@ This sends requests to the live backend through your computer, so trips load. Go
 
 ## Analytics
 
-TripFork uses [Umami](https://umami.is) for privacy-friendly analytics. It sets no cookies, stores no personal data, and skips visitors who have Do Not Track turned on, so no cookie banner is needed. It is off until `VITE_UMAMI_WEBSITE_ID` is set.
+TripFork uses [Umami](https://umami.is) for privacy-friendly analytics. It sets no cookies, stores no personal data, and skips visitors who have Do Not Track turned on, so no cookie banner is needed. View the numbers in the Umami Cloud dashboard.
 
-To turn it on:
-1. Create a free Umami Cloud account (or self-host Umami) and add the site, using the live domain.
-2. In Vercel, add `VITE_UMAMI_WEBSITE_ID` with the site's id under Project Settings > Environment Variables, then redeploy. For a self-hosted Umami, also set `VITE_UMAMI_SCRIPT_URL`.
+It only counts visits on `tripfork-nu.vercel.app`, so local development and Vercel previews send nothing. When the site gets a custom domain, set `VITE_UMAMI_DOMAINS` in Vercel (for example `tripfork.com,tripfork-nu.vercel.app`) and add the domain in Umami. `VITE_UMAMI_WEBSITE_ID` and `VITE_UMAMI_SCRIPT_URL` override the site id and script address, for a self-hosted Umami.
 
 Page views are counted automatically. These events are tracked as well (defined in `src/utils/analytics.js`):
 
