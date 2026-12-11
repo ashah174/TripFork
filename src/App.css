@@ -2732,6 +2732,151 @@ img {
   white-space: pre-line;
 }
 
+/* ── Trip page: at a glance, day jump, booking links ───────── */
+.trip-glance {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 12px;
+  margin: 0 0 36px;
+}
+
+.trip-glance > div {
+  padding: 14px 16px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--surface);
+}
+
+.trip-glance dt {
+  color: var(--text-muted);
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.trip-glance dd {
+  margin: 4px 0 0;
+  font-size: 1.35rem;
+  font-weight: 700;
+}
+
+.trip-day-jump {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: -4px 0 24px;
+}
+
+.trip-day-jump a {
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: var(--surface-muted);
+  color: var(--text);
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.trip-day-jump a:hover {
+  background: var(--accent-soft);
+}
+
+.trip-day {
+  scroll-margin-top: 100px;
+}
+
+.booking-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 6px;
+  color: var(--accent-text);
+  font-size: 0.9rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.booking-link:hover {
+  text-decoration: underline;
+}
+
+.trip-book {
+  padding: 24px;
+  border-radius: 20px;
+  background: var(--surface-muted);
+}
+
+.trip-book h2 {
+  margin-bottom: 6px;
+}
+
+.trip-book-lead {
+  margin: 0 0 18px;
+  color: var(--text-muted);
+}
+
+.trip-book-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.trip-book-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 20px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 700;
+  text-decoration: none;
+  transition: background 0.15s;
+}
+
+.trip-book-btn:hover {
+  background: var(--accent-hover);
+}
+
+.trip-book-note {
+  margin: 14px 0 0;
+  color: var(--text-muted);
+  font-size: 0.8rem;
+}
+
+/* ── Star rating picker ─────────────────────────────────── */
+.comment-form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.star-picker {
+  display: flex;
+  gap: 2px;
+}
+
+.comment-form .star-picker-btn,
+.star-picker-btn {
+  display: inline-flex;
+  padding: 4px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--star);
+  cursor: pointer;
+  transform: none;
+}
+
+.comment-form .star-picker-btn:hover,
+.star-picker-btn:hover {
+  background: var(--surface);
+  transform: none;
+}
+
 .trip-map-toggle {
   display: flex;
   align-items: center;
