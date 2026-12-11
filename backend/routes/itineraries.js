@@ -29,8 +29,14 @@ const SORTS = {
   copied: { copyCount: -1, createdAt: -1 },
 };
 
+// Sorts on values that aren't stored on the trip and must be computed.
+const COMPUTED_SORTS = new Set(["rating", "popular"]);
+
 const DEFAULT_PAGE_SIZE = 12;
 const MAX_PAGE_SIZE = 50;
+const MAX_SEARCH_LENGTH = 200;
+// MongoDB error code for "text index required for $text query".
+const TEXT_INDEX_MISSING = 27;
 
 function canViewItinerary(itinerary, user) {
   if (itinerary.isPublic) return true;
@@ -45,6 +51,25 @@ function parseNumber(value) {
   if (value === undefined || value === "") return undefined;
   const number = Number(value);
   return Number.isFinite(number) ? number : undefined;
+}
+
+// Reads ?page= and ?limit= into safe numbers.
+function parsePaging(query) {
+  const limit = Math.min(
+    Math.max(Math.floor(parseNumber(query.limit) || DEFAULT_PAGE_SIZE), 1),
+    MAX_PAGE_SIZE
+  );
+  const page = Math.max(Math.floor(parseNumber(query.page) || 1), 1);
+  return { page, limit };
+}
+
+async function pageResponse(itineraries, total, page, limit) {
+  return {
+    results: await presentItineraries(itineraries),
+    total,
+    page,
+    pages: Math.max(Math.ceil(total / limit), 1),
+  };
 }
 
 function applyUpdatableFields(itinerary, body) {
@@ -96,14 +121,25 @@ router.get("/", requireAuth, requireAdmin, async (req, res) => {
   }
 });
 
-// GET public itineraries
+// GET public itineraries, newest first, one page at a time
+//
+// Query params: page (default 1), limit (default 12, max 50).
+// Responds with { results, total, page, pages }.
 router.get("/public", async (req, res) => {
   try {
-    const itineraries = await Itinerary.find({ isPublic: true }).sort({
-      createdAt: -1,
-    });
+    const { page, limit } = parsePaging(req.query);
+    const match = { isPublic: true };
 
-    res.json(await presentItineraries(itineraries));
+    const [itineraries, total] = await Promise.all([
+      Itinerary.find(match)
+        .sort({ createdAt: -1 })
+        .skip((page - 1) * limit)
+        .limit(limit)
+        .lean(),
+      Itinerary.countDocuments(match),
+    ]);
+
+    res.json(await pageResponse(itineraries, total, page, limit));
   } catch (error) {
     console.error("Error fetching public itineraries:", error);
     res.status(500).json({ message: "Error fetching public itineraries" });
@@ -113,77 +149,97 @@ router.get("/public", async (req, res) => {
 // GET search results (public itineraries only)
 //
 // Query params (all optional):
-//   q          text matched against title, destination and description
+//   q          words matched against title, destination, description and tags
 //              (`destination` is accepted as an alias)
 //   tags       comma-separated; trips must have all of them
 //   minCost, maxCost, minDays, maxDays
 //   sort       recent | rating | cost | popular | copied   (default: recent)
 //   page, limit
 //
+// Keyword search uses the text index, which matches whole words ("paris",
+// "beaches" finds "beach"). Only when that finds nothing does it fall back to
+// a slower partial match, so typing "par" still finds "Paris".
+//
 // Responds with { results, total, page, pages }.
 router.get("/search", async (req, res) => {
   try {
-    const text = String(req.query.q ?? req.query.destination ?? "").trim();
+    const text = String(req.query.q ?? req.query.destination ?? "")
+      .trim()
+      .slice(0, MAX_SEARCH_LENGTH);
     const tags = sanitizeTags(String(req.query.tags || "").split(","));
     const minCost = parseNumber(req.query.minCost);
     const maxCost = parseNumber(req.query.maxCost);
     const minDays = parseNumber(req.query.minDays);
     const maxDays = parseNumber(req.query.maxDays);
-    const sort = SORTS[req.query.sort] || SORTS.recent;
+    const sortKey = SORTS[req.query.sort] ? req.query.sort : "recent";
+    const { page, limit } = parsePaging(req.query);
 
-    const limit = Math.min(
-      Math.max(Math.floor(parseNumber(req.query.limit) || DEFAULT_PAGE_SIZE), 1),
-      MAX_PAGE_SIZE
-    );
-    const page = Math.max(Math.floor(parseNumber(req.query.page) || 1), 1);
+    const filters = { isPublic: true };
 
-    const match = { isPublic: true };
-
-    if (text) {
-      const pattern = { $regex: escapeRegex(text), $options: "i" };
-      match.$or = [{ title: pattern }, { destination: pattern }, { description: pattern }];
-    }
-
-    if (tags.length) match.tags = { $all: tags };
+    if (tags.length) filters.tags = { $all: tags };
 
     if (minCost !== undefined || maxCost !== undefined) {
-      match.cost = {};
-      if (minCost !== undefined) match.cost.$gte = minCost;
-      if (maxCost !== undefined) match.cost.$lte = maxCost;
+      filters.cost = {};
+      if (minCost !== undefined) filters.cost.$gte = minCost;
+      if (maxCost !== undefined) filters.cost.$lte = maxCost;
     }
 
     if (minDays !== undefined || maxDays !== undefined) {
-      match.duration = {};
-      if (minDays !== undefined) match.duration.$gte = minDays;
-      if (maxDays !== undefined) match.duration.$lte = maxDays;
+      filters.duration = {};
+      if (minDays !== undefined) filters.duration.$gte = minDays;
+      if (maxDays !== undefined) filters.duration.$lte = maxDays;
     }
 
-    const [result] = await Itinerary.aggregate([
-      { $match: match },
-      {
-        $addFields: {
-          avgRating: { $avg: "$comments.rating" },
-          reviewCount: { $size: { $ifNull: ["$comments", []] } },
-          favoriteCount: { $size: { $ifNull: ["$favoritedBy", []] } },
-        },
-      },
-      { $sort: sort },
-      {
-        $facet: {
-          results: [{ $skip: (page - 1) * limit }, { $limit: limit }],
-          total: [{ $count: "count" }],
-        },
-      },
-    ]);
+    let match = filters;
+    let total;
 
-    const total = result.total[0]?.count || 0;
+    if (text) {
+      match = { ...filters, $text: { $search: text } };
+      total = await Itinerary.countDocuments(match).catch((error) => {
+        // The text index may still be building right after a deploy.
+        if (error?.code === TEXT_INDEX_MISSING) return 0;
+        throw error;
+      });
 
-    res.json({
-      results: await presentItineraries(result.results),
-      total,
-      page,
-      pages: Math.max(Math.ceil(total / limit), 1),
-    });
+      if (total === 0) {
+        const pattern = { $regex: escapeRegex(text), $options: "i" };
+        match = {
+          ...filters,
+          $or: [{ title: pattern }, { destination: pattern }, { description: pattern }],
+        };
+        total = undefined;
+      }
+    }
+
+    const skip = (page - 1) * limit;
+    let itineraries;
+
+    if (COMPUTED_SORTS.has(sortKey)) {
+      // Ratings and favorite counts aren't stored, so these sorts compute them.
+      [itineraries, total] = await Promise.all([
+        Itinerary.aggregate([
+          { $match: match },
+          {
+            $addFields: {
+              avgRating: { $avg: "$comments.rating" },
+              reviewCount: { $size: { $ifNull: ["$comments", []] } },
+              favoriteCount: { $size: { $ifNull: ["$favoritedBy", []] } },
+            },
+          },
+          { $sort: SORTS[sortKey] },
+          { $skip: skip },
+          { $limit: limit },
+        ]),
+        total ?? Itinerary.countDocuments(match),
+      ]);
+    } else {
+      [itineraries, total] = await Promise.all([
+        Itinerary.find(match).sort(SORTS[sortKey]).skip(skip).limit(limit).lean(),
+        total ?? Itinerary.countDocuments(match),
+      ]);
+    }
+
+    res.json(await pageResponse(itineraries, total, page, limit));
   } catch (error) {
     console.error("Error searching itineraries:", error);
     res.status(500).json({ message: "Error searching itineraries" });
