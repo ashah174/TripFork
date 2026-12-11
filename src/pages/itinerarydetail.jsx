@@ -15,6 +15,7 @@ import { DEFAULT_TRIP_IMAGE, optimizedImageUrl } from "../utils/images";
 import { dayColor, getTripStops } from "../utils/stops";
 import { tagPath } from "../constants/tags";
 import PhotoGallery from "../components/photogallery";
+import { usePageMeta } from "../utils/usePageMeta";
 
 const TripMap = lazy(() => import("../components/tripmap"));
 
@@ -158,6 +159,14 @@ function ItineraryDetail() {
       console.error("Error deleting comment:", error);
     }
   };
+
+  usePageMeta(
+    itinerary?.title
+      ? `${itinerary.title}${itinerary.destination && !itinerary.title.includes(itinerary.destination) ? ` · ${itinerary.destination}` : ""} | TripFork`
+      : null,
+    itinerary?.description?.replace(/\s+/g, " ").trim().slice(0, 200) ||
+      (itinerary?.destination ? `A day-by-day trip plan for ${itinerary.destination} on TripFork.` : undefined)
+  );
 
   if (loading || !itinerary) {
     return (

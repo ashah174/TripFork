@@ -8,6 +8,10 @@ export default defineConfig({
     react(),
     VitePWA({
       registerType: 'autoUpdate',
+      workbox: {
+        // Served by the server, not the app, even when the app is installed.
+        navigateFallbackDenylist: [/^\/api\//, /^\/sitemap\.xml$/, /^\/robots\.txt$/],
+      },
       includeAssets: ['icons/apple-touch-icon.png'],
       manifest: {
         name: 'TripFork',
