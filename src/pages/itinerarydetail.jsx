@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect, useState } from "react";
 import { Link, useParams, useNavigate } from "react-router-dom";
-import { Copy, Map as MapIcon, Star, Trash2 } from "lucide-react";
+import { BedDouble, Copy, Map as MapIcon, Star, Ticket, Trash2 } from "lucide-react";
 import {
   copyItinerary,
   getItineraryById,
@@ -15,6 +15,14 @@ import { DEFAULT_TRIP_IMAGE, optimizedImageUrl } from "../utils/images";
 import { dayColor, getTripStops } from "../utils/stops";
 import { tagPath } from "../constants/tags";
 import PhotoGallery from "../components/photogallery";
+import BookingLink from "../components/bookinglink";
+import StarPicker from "../components/starpicker";
+import {
+  activitiesSearchUrl,
+  hasAffiliatePartners,
+  hotelNameFrom,
+  hotelSearchUrl,
+} from "../utils/booking";
 import { usePageMeta } from "../utils/usePageMeta";
 
 const TripMap = lazy(() => import("../components/tripmap"));
@@ -281,6 +289,51 @@ function ItineraryDetail() {
   );
 
   const hasMap = hasLocation || stops.length > 0;
+  const dayCount = itinerary.days?.length || 0;
+  const totalCost = Number(itinerary.cost) || 0;
+  const costPerDay = totalCost > 0 && duration > 0 ? Math.round(totalCost / duration) : 0;
+  const destination = itinerary.destination;
+
+  const glance = [
+    duration > 0 && { label: "Length", value: `${duration} day${duration !== 1 ? "s" : ""}` },
+    totalCost > 0 && { label: "Total cost", value: `$${totalCost.toLocaleString()}` },
+    costPerDay > 0 && { label: "Per day", value: `$${costPerDay.toLocaleString()}` },
+    stops.length > 0 && { label: "Places", value: stops.length },
+  ].filter(Boolean);
+
+  const bookingSection = destination && (
+    <section className="trip-section trip-book">
+      <h2>Plan this trip yourself</h2>
+      <p className="trip-book-lead">
+        Find places to stay and things to do in {destination}.
+      </p>
+      <div className="trip-book-links">
+        <BookingLink
+          className="trip-book-btn"
+          href={hotelSearchUrl(destination)}
+          partner="booking"
+          kind="trip"
+          destination={destination}
+        >
+          <BedDouble size={18} aria-hidden="true" /> Hotels in {destination}
+        </BookingLink>
+        <BookingLink
+          className="trip-book-btn"
+          href={activitiesSearchUrl(destination)}
+          partner="getyourguide"
+          kind="trip"
+          destination={destination}
+        >
+          <Ticket size={18} aria-hidden="true" /> Tours and tickets
+        </BookingLink>
+      </div>
+      {hasAffiliatePartners && (
+        <p className="trip-book-note">
+          TripFork may earn a small commission if you book through these links, at no extra cost to you.
+        </p>
+      )}
+    </section>
+  );
 
   return (
     <div className="trip-page">
@@ -328,6 +381,17 @@ function ItineraryDetail() {
         )}
 
         <div className="trip-main">
+          {glance.length > 0 && (
+            <dl className="trip-glance">
+              {glance.map((item) => (
+                <div key={item.label}>
+                  <dt>{item.label}</dt>
+                  <dd>{item.value}</dd>
+                </div>
+              ))}
+            </dl>
+          )}
+
           {itinerary.description && (
             <section className="trip-section">
               <h2>Trip Overview</h2>
@@ -349,9 +413,19 @@ function ItineraryDetail() {
             <section className="trip-section">
               <h2>Day-by-Day Plan</h2>
 
+              {dayCount >= 3 && (
+                <nav className="trip-day-jump" aria-label="Jump to a day">
+                  {itinerary.days.map((_, index) => (
+                    <a key={index} href={`#day-${index + 1}`}>
+                      Day {index + 1}
+                    </a>
+                  ))}
+                </nav>
+              )}
+
               <div className="trip-days">
                 {itinerary.days.map((day, index) => (
-                  <div className="trip-day" key={index}>
+                  <div className="trip-day" key={index} id={`day-${index + 1}`}>
                     <h3>Day {index + 1}</h3>
 
                     {stops.some((stop) => stop.dayIndex === index) && (
@@ -384,6 +458,16 @@ function ItineraryDetail() {
                           <div className="trip-day-field" key={label}>
                             <span>{label}</span>
                             <p>{value}</p>
+                            {label === "Hotel" && destination && hotelNameFrom(value) && (
+                              <BookingLink
+                                href={hotelSearchUrl(destination, hotelNameFrom(value))}
+                                partner="booking"
+                                kind="day-hotel"
+                                destination={destination}
+                              >
+                                Check prices
+                              </BookingLink>
+                            )}
                           </div>
                         )
                     )}
@@ -394,6 +478,8 @@ function ItineraryDetail() {
               </div>
             </section>
           )}
+
+          {bookingSection}
 
           <section className="trip-section trip-reviews">
           <h2>Ratings & Comments</h2>
@@ -416,19 +502,10 @@ function ItineraryDetail() {
             </p>
           ) : (
           <form className="comment-form" onSubmit={handleAddComment}>
-            <label>
-              Rating
-              <input
-                type="number"
-                min="1"
-                max="5"
-                step="0.1"
-                placeholder="Ex: 4.5"
-                value={newRating}
-                onChange={(e) => setNewRating(e.target.value)}
-                required
-              />
-            </label>
+            <div className="comment-form-field">
+              <span>Your rating</span>
+              <StarPicker value={newRating} onChange={setNewRating} />
+            </div>
 
             <label>
               Comment
@@ -443,7 +520,7 @@ function ItineraryDetail() {
 
             {reviewError && <p className="form-error">{reviewError}</p>}
 
-            <button type="submit" disabled={submittingReview}>
+            <button type="submit" disabled={submittingReview || !newRating}>
               {submittingReview ? "Posting..." : "Submit Review"}
             </button>
           </form>
@@ -461,17 +538,10 @@ function ItineraryDetail() {
                 <div className="comment" key={commentId}>
                   {isEditing ? (
                     <>
-                      <label>
-                        Rating
-                        <input
-                          type="number"
-                          min="1"
-                          max="5"
-                          step="0.1"
-                          value={editRating}
-                          onChange={(e) => setEditRating(e.target.value)}
-                        />
-                      </label>
+                      <div className="comment-form-field">
+                        <span>Rating</span>
+                        <StarPicker value={editRating} onChange={setEditRating} />
+                      </div>
 
                       <label>
                         Comment
