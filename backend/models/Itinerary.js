@@ -128,4 +128,26 @@ const itinerarySchema = new mongoose.Schema(
   { timestamps: true }
 );
 
+// Browsing and search over public trips (newest first, cheapest, most copied).
+itinerarySchema.index({ isPublic: 1, createdAt: -1 });
+itinerarySchema.index({ isPublic: 1, cost: 1, createdAt: -1 });
+itinerarySchema.index({ isPublic: 1, copyCount: -1, createdAt: -1 });
+// Tag pages and tag filters.
+itinerarySchema.index({ isPublic: 1, tags: 1, createdAt: -1 });
+// "My trips", public profiles and the following feed.
+itinerarySchema.index({ ownerUid: 1, isPublic: 1, createdAt: -1 });
+itinerarySchema.index({ ownerUid: 1, createdAt: -1 });
+// "My favorites".
+itinerarySchema.index({ favoritedBy: 1 });
+// Keyword search. A collection can only have one text index; if you change
+// the fields or weights, drop the old "trip_text_search" index first.
+itinerarySchema.index(
+  { title: "text", destination: "text", description: "text", tags: "text" },
+  {
+    name: "trip_text_search",
+    weights: { destination: 10, title: 5, tags: 3, description: 1 },
+    default_language: "english",
+  }
+);
+
 module.exports = mongoose.model("Itinerary", itinerarySchema);

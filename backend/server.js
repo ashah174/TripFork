@@ -6,8 +6,14 @@ require("dotenv").config({ path: require("path").join(__dirname, ".env") });
 const itineraryRoutes = require("./routes/itineraries");
 const userRoutes = require("./routes/users");
 const geocodeRoutes = require("./routes/geocode");
+const { apiLimiter, writeLimiter, geocodeLimiter } = require("./middleware/rateLimit");
 
 const app = express();
+
+// Render (and most hosts) put a proxy in front of the app. Trusting one hop
+// lets rate limiting see each visitor's real IP instead of the proxy's.
+// Set TRUST_PROXY to the number of proxies if that ever changes.
+app.set("trust proxy", Number(process.env.TRUST_PROXY ?? 1));
 
 const allowedOrigins = [
   "http://localhost:5173",
@@ -36,9 +42,10 @@ app.use(
 );
 app.use(express.json());
 
+app.use("/api", apiLimiter, writeLimiter);
 app.use("/api/itineraries", itineraryRoutes);
 app.use("/api/users", userRoutes);
-app.use("/api/geocode", geocodeRoutes);
+app.use("/api/geocode", geocodeLimiter, geocodeRoutes);
 
 app.get("/", (req, res) => {
   res.send("TripFork backend is running");
