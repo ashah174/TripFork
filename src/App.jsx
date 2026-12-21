@@ -12,6 +12,7 @@ import MyItineraries from "./pages/myitineraries";
 import UserProfile from "./pages/userprofile";
 import TagPage from "./pages/tagpage";
 import TagsIndex from "./pages/tagsindex";
+import Admin from "./pages/admin";
 import { AuthProvider } from "./context/AuthContext";
 import { ItineraryProvider } from "./context/ItineraryContext";
 import "./App.css";
@@ -36,6 +37,7 @@ function App() {
               <Route path="/my-itineraries" element={<MyItineraries />} />
               <Route path="/public" element={<Navigate to="/results" replace />} />
               <Route path="/u/:uid" element={<UserProfile />} />
+              <Route path="/admin" element={<Admin />} />
               <Route path="/tags" element={<TagsIndex />} />
               <Route path="/tags/:slug" element={<TagPage />} />
               <Route path="/edit-itinerary/:id" element={<CreateItinerary editMode={true} />} />

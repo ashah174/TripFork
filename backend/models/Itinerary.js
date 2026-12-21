@@ -54,6 +54,13 @@ const itinerarySchema = new mongoose.Schema(
       default: false,
     },
 
+    // Set when an admin takes a public trip down. The trip becomes private and
+    // only an admin can make it public again.
+    hiddenByAdmin: {
+      type: Boolean,
+      default: false,
+    },
+
     ownerUid: {
       type: String,
       required: true,

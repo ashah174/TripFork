@@ -6,7 +6,7 @@ import { useAuth } from "../context/AuthContext";
 const SOLID_AFTER_SCROLL = 24;
 
 function Navbar() {
-  const { user, signInWithGoogle, logout } = useAuth();
+  const { user, isAdmin, signInWithGoogle, logout } = useAuth();
   const [menuOpen, setMenuOpen] = useState(false);
 
   const { pathname } = useLocation();
@@ -53,6 +53,7 @@ function Navbar() {
             <Link to="/results">Explore</Link>
             <Link to="/my-itineraries">My Trips</Link>
             <Link to="/favorites">Favorites</Link>
+            {isAdmin && <Link to="/admin">Admin</Link>}
             <Link to="/create" className="nav-cta">
               Create
             </Link>

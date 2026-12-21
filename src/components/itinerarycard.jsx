@@ -10,6 +10,8 @@ function ItineraryCard({ itinerary, onDelete, showAuthor = true }) {
   const { toggleFavorite, isFavorited, deleteItinerary } = useItineraries();
   const { user, isAdmin, signInWithGoogle } = useAuth();
   const [imageFailed, setImageFailed] = useState(false);
+  const [deleted, setDeleted] = useState(false);
+  const [deleteError, setDeleteError] = useState("");
 
   const tripId = itinerary._id || itinerary.id;
   const favorited = isFavorited(tripId);
@@ -36,6 +38,16 @@ function ItineraryCard({ itinerary, onDelete, showAuthor = true }) {
     }
     toggleFavorite(itinerary);
   };
+
+  const handleAdminDelete = async () => {
+    if (!window.confirm(`Delete "${itinerary.title}" for good? This can't be undone.`)) return;
+
+    setDeleteError("");
+    if (await (onDelete || deleteItinerary)(tripId)) setDeleted(true);
+    else setDeleteError("Couldn't delete this trip. Please try again.");
+  };
+
+  if (deleted) return null;
 
   return (
     <article className="trip-card">
@@ -113,17 +125,12 @@ function ItineraryCard({ itinerary, onDelete, showAuthor = true }) {
         <button
           type="button"
           className="btn-admin-delete trip-card-admin"
-          onClick={() => {
-            if (onDelete) {
-              onDelete(tripId);
-            } else {
-              deleteItinerary(tripId);
-            }
-          }}
+          onClick={handleAdminDelete}
         >
           <Trash2 size={15} /> Admin Delete
         </button>
       )}
+      {deleteError && <p className="form-error">{deleteError}</p>}
     </article>
   );
 }

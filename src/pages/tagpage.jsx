@@ -58,9 +58,10 @@ function TagResults({ tag }) {
   }, [tag, page]);
 
   const handleAdminDelete = async (id) => {
-    await deleteItinerary(id);
+    if (!(await deleteItinerary(id))) return false;
     setTrips((current) => current.filter((trip) => String(trip._id) !== String(id)));
     setTotal((count) => count - 1);
+    return true;
   };
 
   return (

@@ -40,6 +40,7 @@ function ItineraryDetail() {
   const { deleteItinerary, addItinerary } = useItineraries();
   const [copying, setCopying] = useState(false);
   const [copyError, setCopyError] = useState("");
+  const [adminError, setAdminError] = useState("");
 
   const [itinerary, setItinerary] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -161,7 +162,11 @@ function ItineraryDetail() {
     }
   };
 
-  const handleDeleteComment = async (commentId) => {
+  const handleDeleteComment = async (commentId, isOwnReview) => {
+    if (!isOwnReview && !window.confirm("Delete this review for good? This can't be undone.")) {
+      return;
+    }
+
     try {
       const response = await deleteCommentFromItinerary(id, commentId);
       setItinerary(response.data);
@@ -232,9 +237,12 @@ function ItineraryDetail() {
     }
   };
 
-  const handleAdminDelete = () => {
-    deleteItinerary(id);
-    navigate("/");
+  const handleAdminDelete = async () => {
+    if (!window.confirm(`Delete "${itinerary.title}" for good? This can't be undone.`)) return;
+
+    setAdminError("");
+    if (await deleteItinerary(id)) navigate("/");
+    else setAdminError("Couldn't delete this trip. Please try again.");
   };
 
   const credits = (
@@ -603,7 +611,7 @@ function ItineraryDetail() {
                           <button
                             type="button"
                             className="comment-delete-btn"
-                            onClick={() => handleDeleteComment(commentId)}
+                            onClick={() => handleDeleteComment(commentId, isCommentOwner)}
                           >
                             Delete
                           </button>
@@ -622,6 +630,7 @@ function ItineraryDetail() {
               <Trash2 size={15} /> Admin Delete This Trip
             </button>
           )}
+          {adminError && <p className="form-error">{adminError}</p>}
         </div>
       </div>
 

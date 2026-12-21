@@ -25,6 +25,12 @@ const userSchema = new mongoose.Schema(
       trim: true,
       maxlength: 1000,
     },
+
+    // Set by an admin. Blocked accounts can sign in but can't post.
+    blocked: {
+      type: Boolean,
+      default: false,
+    },
   },
   { timestamps: true }
 );

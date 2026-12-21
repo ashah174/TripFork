@@ -1,6 +1,7 @@
 const jwt = require("jsonwebtoken");
 const jwksClient = require("jwks-rsa");
 const { isAdminUser } = require("../config/admins");
+const User = require("../models/User");
 
 const FIREBASE_PROJECT_ID = process.env.FIREBASE_PROJECT_ID || "travelez-9c5ba";
 
@@ -36,6 +37,16 @@ function verifyIdToken(token) {
   });
 }
 
+function toRequestUser(decoded) {
+  return {
+    uid: decoded.sub,
+    email: decoded.email || null,
+    emailVerified: decoded.email_verified === true,
+    name: decoded.name,
+    picture: decoded.picture,
+  };
+}
+
 async function requireAuth(req, res, next) {
   const authHeader = req.headers.authorization || "";
   const token = authHeader.startsWith("Bearer ") ? authHeader.slice(7) : null;
@@ -47,12 +58,7 @@ async function requireAuth(req, res, next) {
   try {
     const decoded = await verifyIdToken(token);
 
-    req.user = {
-      uid: decoded.sub,
-      email: decoded.email || null,
-      name: decoded.name,
-      picture: decoded.picture,
-    };
+    req.user = toRequestUser(decoded);
 
     next();
   } catch {
@@ -72,14 +78,7 @@ async function optionalAuth(req, res, next) {
   try {
     const decoded = await verifyIdToken(token);
 
-    req.user = decoded.sub
-      ? {
-          uid: decoded.sub,
-          email: decoded.email || null,
-          name: decoded.name,
-          picture: decoded.picture,
-        }
-      : null;
+    req.user = decoded.sub ? toRequestUser(decoded) : null;
   } catch {
     req.user = null;
   }
@@ -95,4 +94,23 @@ function requireAdmin(req, res, next) {
   next();
 }
 
-module.exports = { requireAuth, optionalAuth, requireAdmin };
+// Stops accounts an admin has blocked from posting or changing anything.
+// Use after requireAuth.
+async function requireNotBlocked(req, res, next) {
+  try {
+    const blocked = await User.exists({ uid: req.user.uid, blocked: true });
+
+    if (blocked && !isAdminUser(req.user)) {
+      return res.status(403).json({
+        message: "Your account has been blocked from posting on TripFork.",
+      });
+    }
+
+    next();
+  } catch (error) {
+    console.error("Error checking account status:", error);
+    res.status(500).json({ message: "Error checking your account" });
+  }
+}
+
+module.exports = { requireAuth, optionalAuth, requireAdmin, requireNotBlocked };

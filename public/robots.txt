@@ -3,6 +3,7 @@
 User-agent: *
 Allow: /
 Disallow: /api/
+Disallow: /admin
 Disallow: /create
 Disallow: /edit-itinerary/
 Disallow: /my-itineraries

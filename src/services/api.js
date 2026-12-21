@@ -50,4 +50,16 @@ export const getTagCounts = () => API.get("/itineraries/tags");
 // Resolves with { lat, lng, label }; 404 when the place can't be found.
 export const geocodePlace = (q, near) => API.get("/geocode", { params: { q, near } });
 
+// Admin only. params: { q, page } plus { status: "public" | "hidden" } for trips.
+export const getAdminSummary = () => API.get("/admin/summary");
+export const getAdminTrips = (params) => API.get("/admin/trips", { params });
+export const getAdminReviews = (params) => API.get("/admin/reviews", { params });
+export const getAdminPeople = (params) => API.get("/admin/people", { params });
+export const hideTrip = (id) => API.post(`/admin/trips/${id}/hide`);
+export const restoreTrip = (id) => API.post(`/admin/trips/${id}/restore`);
+export const blockPerson = (uid) =>
+  API.post(`/admin/people/${encodeURIComponent(uid)}/block`);
+export const unblockPerson = (uid) =>
+  API.post(`/admin/people/${encodeURIComponent(uid)}/unblock`);
+
 export default API;
