@@ -4,6 +4,7 @@
 
 import { readFile } from "node:fs/promises";
 import path from "node:path";
+import { DEFAULT_TRIP_IMAGE, heroImageProps } from "../../src/utils/imageurls.js";
 
 export const SITE_NAME = "TripFork";
 export const SITE_URL = (process.env.SITE_URL || "https://tripfork-nu.vercel.app").replace(/\/+$/, "");
@@ -70,6 +71,7 @@ export function renderMetaTags({
   type = "website",
   noindex = false,
   jsonLd = null,
+  heroImage = null,
 }) {
   const tags = [
     `<title>${escapeHtml(title)}</title>`,
@@ -88,6 +90,18 @@ export function renderMetaTags({
   ];
 
   if (noindex) tags.push(`<meta name="robots" content="noindex" />`);
+
+  // Starts the page's main photo before the app has loaded. The attributes must
+  // match the <img> on the trip page, or the browser downloads it twice.
+  if (heroImage) {
+    const { src, srcSet, sizes } = heroImageProps(heroImage);
+    const responsive = srcSet
+      ? ` imagesrcset="${escapeHtml(srcSet)}" imagesizes="${escapeHtml(sizes)}"`
+      : "";
+    tags.push(
+      `<link rel="preload" as="image" href="${escapeHtml(src)}"${responsive} fetchpriority="high" />`
+    );
+  }
 
   if (jsonLd) {
     // "<" is escaped so trip text can never close the script tag early.
@@ -139,7 +153,9 @@ export function tripMeta(trip) {
       : {}),
   };
 
-  return { title, description, image, url, type: "article", jsonLd };
+  const heroImage = trip.image && trip.image !== DEFAULT_TRIP_IMAGE ? trip.image : null;
+
+  return { title, description, image, url, type: "article", jsonLd, heroImage };
 }
 
 // fetch with a time limit, so a slow backend can't make a crawler give up.

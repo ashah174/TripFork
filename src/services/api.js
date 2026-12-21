@@ -23,6 +23,26 @@ export const searchItineraries = (params) =>
   API.get("/itineraries/search", { params });
 export const copyItinerary = (id) => API.post(`/itineraries/${id}/copy`);
 export const getItineraryById = (id) => API.get(`/itineraries/${id}`);
+// The Home hero's trip, or null if it's private or deleted. Asks the site's own
+// cached copy first (api/featured.js), which is quick even when the backend
+// isn't. That copy doesn't exist in local development, so use the backend then.
+export async function getFeaturedTrip(id) {
+  try {
+    const response = await fetch("/api/featured");
+    if (response.status === 404) return null;
+    const trip = response.ok ? await response.json() : null;
+    if (trip?._id === id) return trip;
+  } catch {
+    // Not available; use the backend.
+  }
+
+  try {
+    return (await getItineraryById(id)).data;
+  } catch (error) {
+    if (error.response?.status === 404) return null;
+    throw error;
+  }
+}
 export const createItinerary = (data) => API.post("/itineraries", data);
 export const updateItinerary = (id, data) => API.put(`/itineraries/${id}`, data);
 export const deleteItinerary = (id) => API.delete(`/itineraries/${id}`);

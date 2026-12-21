@@ -14,6 +14,9 @@ function ItineraryCard({ itinerary, onDelete, showAuthor = true }) {
   const [deleteError, setDeleteError] = useState("");
 
   const tripId = itinerary._id || itinerary.id;
+  // Lets the trip page show what we already have while it loads the latest.
+  // Public trips only, since the browser keeps this in the tab's history.
+  const linkState = itinerary.isPublic ? { trip: itinerary } : undefined;
   const favorited = isFavorited(tripId);
 
   const source = itinerary.image || itinerary.imageUrl;
@@ -85,7 +88,7 @@ function ItineraryCard({ itinerary, onDelete, showAuthor = true }) {
       <div className="trip-card-details">
         <p className="trip-card-destination">{destination}</p>
         <h3>
-          <Link to={`/itinerary/${tripId}`} className="trip-card-link">
+          <Link to={`/itinerary/${tripId}`} state={linkState} className="trip-card-link">
             {itinerary.title}
           </Link>
         </h3>
@@ -109,6 +112,7 @@ function ItineraryCard({ itinerary, onDelete, showAuthor = true }) {
           readers use the title link instead. */}
       <Link
         to={`/itinerary/${tripId}`}
+        state={linkState}
         className="trip-card-hit"
         tabIndex={-1}
         aria-hidden="true"

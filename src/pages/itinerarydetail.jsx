@@ -1,5 +1,5 @@
-import { lazy, Suspense, useEffect, useState } from "react";
-import { Link, useParams, useNavigate } from "react-router-dom";
+import { lazy, Suspense, useEffect, useLayoutEffect, useState } from "react";
+import { Link, useLocation, useNavigate, useNavigationType, useParams } from "react-router-dom";
 import { BedDouble, Copy, Map as MapIcon, Star, Ticket, Trash2 } from "lucide-react";
 import {
   copyItinerary,
@@ -11,7 +11,7 @@ import {
 import { useAuth } from "../context/AuthContext";
 import { useItineraries } from "../context/ItineraryContext";
 import { getAverageRating, formatRating } from "../utils/rating";
-import { DEFAULT_TRIP_IMAGE, optimizedImageUrl } from "../utils/images";
+import { DEFAULT_TRIP_IMAGE, heroImageProps, optimizedImageUrl } from "../utils/images";
 import { dayColor, getTripStops } from "../utils/stops";
 import { tagPath } from "../constants/tags";
 import PhotoGallery from "../components/photogallery";
@@ -42,8 +42,11 @@ function ItineraryDetail() {
   const [copyError, setCopyError] = useState("");
   const [adminError, setAdminError] = useState("");
 
-  const [itinerary, setItinerary] = useState(null);
-  const [loading, setLoading] = useState(true);
+  // The trip as the card that was clicked had it, if we came from one.
+  const cardTrip = useLocation().state?.trip;
+  const [preview] = useState(cardTrip?._id === id ? cardTrip : null);
+  const [itinerary, setItinerary] = useState(preview);
+  const [loading, setLoading] = useState(!preview);
 
   const [newRating, setNewRating] = useState("");
   const [newComment, setNewComment] = useState("");
@@ -58,6 +61,13 @@ function ItineraryDetail() {
   const [heroFailed, setHeroFailed] = useState(false);
   const [mapOpen, setMapOpen] = useState(false);
   const [isStacked, setIsStacked] = useState(() => window.matchMedia(STACKED_LAYOUT).matches);
+
+  // A trip opened from a card further down a page should start at its top. Going
+  // back or forward keeps the browser's own scroll position.
+  const navigationType = useNavigationType();
+  useLayoutEffect(() => {
+    if (navigationType !== "POP") window.scrollTo(0, 0);
+  }, [id, navigationType]);
 
   useEffect(() => {
     const query = window.matchMedia(STACKED_LAYOUT);
@@ -79,7 +89,10 @@ function ItineraryDetail() {
         if (!ignore) setItinerary(response.data);
       } catch (error) {
         console.error("Error loading itinerary:", error);
-        if (!ignore) setItinerary(null);
+        // Keep showing the card's copy unless the trip is really gone.
+        if (!ignore && (!preview || preview._id !== id || error.response?.status === 404)) {
+          setItinerary(null);
+        }
       } finally {
         if (!ignore) setLoading(false);
       }
@@ -90,7 +103,7 @@ function ItineraryDetail() {
     return () => {
       ignore = true;
     };
-  }, [id, viewerUid]);
+  }, [id, viewerUid, preview]);
 
   const handleAddComment = async (e) => {
     e.preventDefault();
@@ -352,10 +365,17 @@ function ItineraryDetail() {
         {hasCover && (
           <img
             className="trip-hero-photo"
-            src={optimizedImageUrl(itinerary.image, 1920)}
             alt=""
             fetchPriority="high"
             onError={() => setHeroFailed(true)}
+            // The card's smaller photo is already downloaded, so show it
+            // underneath until the large one arrives.
+            style={
+              preview?.image === itinerary.image
+                ? { backgroundImage: `url(${JSON.stringify(optimizedImageUrl(itinerary.image, 800))})` }
+                : undefined
+            }
+            {...heroImageProps(itinerary.image)}
           />
         )}
 

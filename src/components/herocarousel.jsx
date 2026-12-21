@@ -1,47 +1,79 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { Star } from "lucide-react";
-import { optimizedImageUrl } from "../utils/images";
+import { saveHeroPhoto, savedHeroPhoto } from "../utils/herotrip";
+import { heroImageProps } from "../utils/images";
 import { formatRating, getAverageRating } from "../utils/rating";
 import { getTripPhotos, pickMostStrikingPhoto } from "../utils/pickPhoto";
 
 const SLIDE_MS = 6000;
 const SWIPE_PX = 40;
 
-function HeroSlide({ trip, first }) {
-  const photos = getTripPhotos(trip);
-  const photosKey = JSON.stringify(photos);
-  const hasCover = photos[0] === trip.image;
-  const [pick, setPick] = useState({ key: null, url: null });
-  const [loaded, setLoaded] = useState(false);
+// Shows a trip's first photo (or the one picked last time) straight away. Only
+// after that does it compare the trip's other photos, and if one is clearly more
+// striking, fades it in and remembers it for the next visit.
+function HeroPhotos({ tripId, photos, photosKey, hasCover, first }) {
+  const [initial] = useState(() => savedHeroPhoto(tripId, photosKey));
+  const [settled, setSettled] = useState(false);
+  const [better, setBetter] = useState(null);
+  const shown = initial || photos[0];
+  const needsPick = settled && !initial && photos.length > 1;
 
-  // Only a trip with day photos needs comparing; otherwise use its only photo.
   useEffect(() => {
-    const list = JSON.parse(photosKey);
-    if (list.length < 2) return;
+    if (!needsPick) return;
 
     let ignore = false;
 
-    pickMostStrikingPhoto(list, hasCover).then((url) => {
-      if (!ignore) setPick({ key: photosKey, url });
+    pickMostStrikingPhoto(JSON.parse(photosKey), hasCover).then((url) => {
+      saveHeroPhoto(tripId, photosKey, url);
+      if (!ignore) setBetter(url);
     });
 
     return () => {
       ignore = true;
     };
-  }, [photosKey, hasCover]);
+  }, [needsPick, tripId, photosKey, hasCover]);
 
-  const photo = photos.length === 1 ? photos[0] : pick.key === photosKey ? pick.url : null;
+  return (
+    <>
+      <HeroPhoto url={shown} priority={first ? "high" : "auto"} onSettled={() => setSettled(true)} />
+      {better && better !== shown && <HeroPhoto url={better} priority="auto" />}
+    </>
+  );
+}
+
+function HeroPhoto({ url, priority, onSettled }) {
+  const [loaded, setLoaded] = useState(false);
+
+  return (
+    <img
+      className={`home-hero-photo ${loaded ? "home-hero-photo--loaded" : ""}`}
+      alt=""
+      fetchPriority={priority}
+      onLoad={() => {
+        setLoaded(true);
+        onSettled?.();
+      }}
+      onError={onSettled}
+      {...heroImageProps(url)}
+    />
+  );
+}
+
+function HeroSlide({ trip, first }) {
+  const photos = getTripPhotos(trip);
+  const photosKey = JSON.stringify(photos);
 
   return (
     <div className="home-hero-slide">
-      {photo && (
-        <img
-          className={`home-hero-photo ${loaded ? "home-hero-photo--loaded" : ""}`}
-          src={optimizedImageUrl(photo, 1920)}
-          alt=""
-          fetchPriority={first ? "high" : "auto"}
-          onLoad={() => setLoaded(true)}
+      {photos.length > 0 && (
+        <HeroPhotos
+          key={photosKey}
+          tripId={trip._id}
+          photos={photos}
+          photosKey={photosKey}
+          hasCover={photos[0] === trip.image}
+          first={first}
         />
       )}
     </div>

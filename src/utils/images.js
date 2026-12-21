@@ -3,8 +3,7 @@ const UPLOAD_PRESET = import.meta.env.VITE_CLOUDINARY_UPLOAD_PRESET;
 
 export const imageUploadsEnabled = Boolean(CLOUD_NAME && UPLOAD_PRESET);
 
-export const DEFAULT_TRIP_IMAGE =
-  "https://images.unsplash.com/photo-1476514525535-07fb3b4ae5f1";
+export { DEFAULT_TRIP_IMAGE, heroImageProps, optimizedImageUrl } from "./imageurls.js";
 
 const MAX_SOURCE_BYTES = 15 * 1024 * 1024;
 
@@ -60,20 +59,4 @@ export async function uploadImage(file, { maxSize = 1600 } = {}) {
   }
 
   return data.secure_url;
-}
-
-// Returns a smaller, auto-format version of Cloudinary or Unsplash images for
-// display. Other URLs are returned unchanged.
-export function optimizedImageUrl(url, width) {
-  if (!url) return url;
-
-  if (url.includes("res.cloudinary.com/") && url.includes("/image/upload/")) {
-    return url.replace("/image/upload/", `/image/upload/f_auto,q_auto,c_limit,w_${width}/`);
-  }
-
-  if (url.startsWith("https://images.unsplash.com/") && !url.includes("?")) {
-    return `${url}?auto=format&fit=crop&q=75&w=${width}`;
-  }
-
-  return url;
 }
