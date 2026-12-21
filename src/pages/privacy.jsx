@@ -49,6 +49,12 @@ function Privacy() {
       </ul>
       <p>We also save your email address with the trips and reviews you post. It isn&apos;t shown.</p>
 
+      <h3>When you report a trip</h3>
+      <p>
+        We save which trip you reported, your account ID, the reason you chose, any details you add,
+        and when you sent it.
+      </p>
+
       <h3>Photos and PDFs</h3>
       <p>
         Photos you upload are made smaller in your browser first, which also removes hidden details
@@ -87,6 +93,10 @@ function Privacy() {
         <li>
           <strong>Private trips</strong> aren&apos;t shown to other travelers. The person who runs
           TripFork can access them, for example to fix a problem.
+        </li>
+        <li>
+          <strong>Reports</strong> can only be seen by TripFork admins, along with your profile name.
+          The traveler isn&apos;t told who reported their trip.
         </li>
         <li>
           <strong>Uploaded photos</strong> have their own web address. Anyone who has that address can
@@ -181,6 +191,10 @@ function Privacy() {
         <li>
           Deleting a trip doesn&apos;t delete its uploaded photos from Cloudinary. Write to us if you
           want a photo removed.
+        </li>
+        <li>
+          Reports you send are kept until the reported trip is deleted. Write to us if you want one
+          removed.
         </li>
         <li>
           Search engines and saved copies of a page can take a while to catch up after you delete a

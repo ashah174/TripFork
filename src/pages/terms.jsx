@@ -50,8 +50,9 @@ function Terms() {
 
       <h2>Reporting a problem</h2>
       <p>
-        To report a trip, review or person, write to <ContactEmail /> with a link to the page. If
-        someone posted your photo or writing without permission, tell us what it is, where it appears
+        To report a public trip, sign in and use &quot;Report this trip&quot; on its page. To report a
+        review or person, write to <ContactEmail /> with a link to the page. For copyright, write to the
+        same address: if someone posted your photo or writing without permission, tell us what it is, where it appears
         and how to reach you.
       </p>
 
