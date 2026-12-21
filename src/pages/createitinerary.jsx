@@ -25,6 +25,7 @@ import ImageUpload from "../components/imageupload";
 import TagPicker from "../components/tagpicker";
 import DayPhotosEditor from "../components/dayphotoseditor";
 import DayPlacesEditor from "../components/dayplaceseditor";
+import PdfImport from "../components/pdfimport";
 import { DEFAULT_TRIP_IMAGE } from "../utils/images";
 
 const emptyDay = () => ({
@@ -58,6 +59,7 @@ function CreateItinerary({ editMode = false }) {
   const [days, setDays] = useState([emptyDay()]);
   const [isPublic, setIsPublic] = useState(false);
   const [tags, setTags] = useState([]);
+  const [beforeImport, setBeforeImport] = useState(null);
 
   // Reloads once sign-in resolves: a private trip isn't visible until then, and
   // copies always start private.
@@ -123,6 +125,26 @@ function CreateItinerary({ editMode = false }) {
 
   const removeDay = (index) =>
     setDays((prev) => prev.filter((_, i) => i !== index));
+
+  // Replaces the days and any trip details the PDF had. The photo and tags stay.
+  const handleImport = (trip) => {
+    setBeforeImport({ form, days });
+    setForm((prev) => ({
+      ...prev,
+      title: trip.title || prev.title,
+      destination: trip.destination || prev.destination,
+      cost: trip.cost || prev.cost,
+      description: trip.description || prev.description,
+    }));
+    setDays(trip.days.map((day) => ({ ...emptyDay(), ...day })));
+    track(EVENTS.PDF_IMPORTED);
+  };
+
+  const undoImport = () => {
+    if (!beforeImport) return;
+    setForm(beforeImport.form);
+    setDays(beforeImport.days);
+  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -211,6 +233,8 @@ function CreateItinerary({ editMode = false }) {
             map needs you to sign in first.
           </p>
         )}
+
+        {!editMode && <PdfImport onImport={handleImport} onUndo={undoImport} />}
 
         <div className="form-section-label">Trip Details</div>
 

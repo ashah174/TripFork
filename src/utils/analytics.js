@@ -65,6 +65,7 @@ export function track(name, data) {
 export const EVENTS = {
   SIGNUP: "signup",
   TRIP_CREATED: "trip_created",
+  PDF_IMPORTED: "pdf_imported",
   TRIP_PUBLISHED: "trip_published",
   TRIP_SHARED: "trip_shared",
   LINK_COPIED: "link_copied",
