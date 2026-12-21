@@ -1,11 +1,13 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { Ban, Check, EyeOff, Flag, RotateCcw, Search, Star, Trash2, UserCheck } from "lucide-react";
+import { Ban, Check, EyeOff, Flag, Mail, RotateCcw, Search, Star, Trash2, UserCheck } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import { useItineraries } from "../context/ItineraryContext";
 import {
   blockPerson,
+  deleteAdminMessage,
   deleteCommentFromItinerary,
+  getAdminMessages,
   getAdminPeople,
   getAdminReports,
   getAdminReviews,
@@ -28,6 +30,14 @@ const TABS = [
     search: "Search by title or place",
     empty: "No reported trips. Nothing needs your attention.",
     load: getAdminReports,
+  },
+  {
+    key: "messages",
+    label: "Messages",
+    count: "messages",
+    search: "Search by name, email or words",
+    empty: "No messages found.",
+    load: getAdminMessages,
   },
   {
     key: "public",
@@ -269,6 +279,41 @@ function AdminPanel({ viewerUid }) {
     );
   };
 
+  const renderMessage = (item) => (
+    <AdminRow
+      key={item._id}
+      title={item.name}
+      meta={
+        <>
+          {item.email || "No email left"} · {formatDate(item.date)}
+        </>
+      }
+      actions={
+        <>
+          {item.email && (
+            <a href={`mailto:${item.email}?subject=${encodeURIComponent("Your message to TripFork")}`}>
+              <Mail size={14} /> Reply
+            </a>
+          )}
+          <button
+            type="button"
+            className="admin-danger"
+            disabled={busy}
+            onClick={() =>
+              run("Delete this message for good? This can't be undone.", () =>
+                deleteAdminMessage(item._id)
+              )
+            }
+          >
+            <Trash2 size={14} /> Delete
+          </button>
+        </>
+      }
+    >
+      <p className="admin-row-text">{item.message}</p>
+    </AdminRow>
+  );
+
   const renderReview = (review) => (
     <AdminRow
       key={review._id}
@@ -346,7 +391,7 @@ function AdminPanel({ viewerUid }) {
   };
 
   const renderItem =
-    tabKey === "reviews" ? renderReview : tabKey === "people" ? renderPerson : renderTrip;
+    { messages: renderMessage, reviews: renderReview, people: renderPerson }[tabKey] || renderTrip;
 
   if (denied) {
     return <p className="public-hint">This page is only for TripFork admins.</p>;
@@ -424,7 +469,7 @@ function Admin() {
     <div className="page">
       <header className="page-head">
         <h1>Admin</h1>
-        <p>Check reported trips, hide or delete trips and reviews, and block people who misuse TripFork.</p>
+        <p>Check reported trips and messages, hide or delete trips and reviews, and block people who misuse TripFork.</p>
       </header>
 
       {!authReady ? null : user ? (

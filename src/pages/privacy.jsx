@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
-import LegalPage, { ContactEmail, MinimumAge, OwnerName } from "../components/legalpage";
+import LegalPage from "../components/legalpage";
+import { MINIMUM_AGE } from "../constants/legal";
 import { usePageMeta } from "../utils/usePageMeta";
 
 const INTRO = "What TripFork collects, who can see it, and how to change or remove it.";
@@ -12,8 +13,8 @@ function Privacy() {
   return (
     <LegalPage title="Privacy Policy" intro={INTRO}>
       <p>
-        TripFork is run by <OwnerName />. &quot;We&quot; on this page means TripFork. For any
-        question or request about your information, write to <ContactEmail />.
+        This policy covers the TripFork website. &quot;We&quot; on this page means TripFork. For any
+        question or request about your information, use the <Link to="/contact">contact form</Link>.
       </p>
 
       <h2>The short version</h2>
@@ -21,6 +22,7 @@ function Privacy() {
         <li>You can browse public trips without an account.</li>
         <li>New trips are private until you make them public.</li>
         <li>Your profile page is public, but your email address isn&apos;t shown on it.</li>
+        <li>You can delete your account yourself, at any time.</li>
         <li>We don&apos;t sell your personal information, and we don&apos;t show ads.</li>
       </ul>
 
@@ -53,6 +55,13 @@ function Privacy() {
       <p>
         We save which trip you reported, your account ID, the reason you chose, any details you add,
         and when you sent it.
+      </p>
+
+      <h3>When you contact us</h3>
+      <p>
+        We save the name and message you send with the contact form, and your email address if you
+        give one. Only TripFork admins can see them. We use them to deal with your message and keep
+        them until we delete them.
       </p>
 
       <h3>Photos and PDFs</h3>
@@ -177,9 +186,13 @@ function Privacy() {
           favorites and unfollow people at any time.
         </li>
         <li>
-          <strong>Your account:</strong> there isn&apos;t a delete button yet. Write to{" "}
-          <ContactEmail /> from the email address you sign in with to ask for your account and
-          information to be deleted, or to get a copy of it.
+          <strong>Your account:</strong> choose &quot;Delete account&quot; at the bottom of your{" "}
+          <Link to="/profile">Profile page</Link>. This permanently deletes your profile, trips,
+          reviews, favorites, follows, the reports you sent, and your TripFork sign-in record.
+        </li>
+        <li>
+          <strong>Anything else:</strong> use the <Link to="/contact">contact form</Link> to ask for a copy of your information or to have
+          something removed. We may need to check that it&apos;s yours first.
         </li>
       </ul>
       <p>A few things to know about deleting:</p>
@@ -189,12 +202,19 @@ function Privacy() {
           its photos.
         </li>
         <li>
-          Deleting a trip doesn&apos;t delete its uploaded photos from Cloudinary. Write to us if you
-          want a photo removed.
+          Deleting a trip or your account doesn&apos;t delete uploaded photos from Cloudinary. Use the{" "}
+          <Link to="/contact">contact form</Link> if you want a photo removed.
         </li>
         <li>
-          Reports you send are kept until the reported trip is deleted. Write to us if you want one
-          removed.
+          If your account was blocked for breaking the rules, we keep its ID and sign-in record after
+          you delete it, so that the block still works.
+        </li>
+        <li>
+          Messages you sent with the contact form aren&apos;t linked to your account, so ask us if you
+          want one deleted.
+        </li>
+        <li>
+          Reports you send are kept until the reported trip or your account is deleted.
         </li>
         <li>
           Search engines and saved copies of a page can take a while to catch up after you delete a
@@ -203,14 +223,14 @@ function Privacy() {
       </ul>
       <p>
         Otherwise, we keep your information until you delete it or ask us to. Depending on where you
-        live, the law may give you other rights over your information. You can use the same address to
-        ask about them.
+        live, the law may give you other rights over your information. You can use the same form to ask
+        about them.
       </p>
 
       <h2>Children</h2>
       <p>
-        You must be at least <MinimumAge /> to have a TripFork account. If you think a younger child
-        has signed up, write to <ContactEmail />.
+        You must be at least {MINIMUM_AGE} to have a TripFork account. If you think a younger child
+        has signed up, tell us with the <Link to="/contact">contact form</Link>.
       </p>
 
       <h2>Changes to this policy</h2>

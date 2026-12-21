@@ -1,12 +1,14 @@
 import { createContext, useContext, useEffect, useState } from "react";
 import {
+  deleteUser,
   getAdditionalUserInfo,
   onAuthStateChanged,
+  reauthenticateWithPopup,
   signInWithPopup,
   signOut,
 } from "firebase/auth";
 import { auth, googleProvider } from "../firebase";
-import { syncMyProfile } from "../services/api";
+import { deleteMyAccount, syncMyProfile } from "../services/api";
 import { EVENTS, track } from "../utils/analytics";
 
 const AuthContext = createContext(null);
@@ -45,10 +47,23 @@ export function AuthProvider({ children }) {
   };
   const logout = () => signOut(auth);
 
+  // Deletes everything the signed-in person has on TripFork. Google asks them to
+  // confirm it's them first; the backend and Firebase both insist on that.
+  const deleteAccount = async () => {
+    const account = auth.currentUser;
+    await reauthenticateWithPopup(account, googleProvider);
+    await account.getIdToken(true);
+
+    const { data } = await deleteMyAccount();
+    // A blocked account keeps its sign-in record so that it stays blocked.
+    if (data.blocked) await signOut(auth);
+    else await deleteUser(account);
+  };
+
   const isAdmin = !!user && user.uid === adminUid;
 
   return (
-    <AuthContext.Provider value={{ user, authReady, signInWithGoogle, logout, isAdmin }}>
+    <AuthContext.Provider value={{ user, authReady, signInWithGoogle, logout, deleteAccount, isAdmin }}>
       {children}
     </AuthContext.Provider>
   );

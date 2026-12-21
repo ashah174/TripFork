@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
-import LegalPage, { ContactEmail, MinimumAge, OwnerName } from "../components/legalpage";
+import LegalPage from "../components/legalpage";
+import { MINIMUM_AGE } from "../constants/legal";
 import { usePageMeta } from "../utils/usePageMeta";
 
 const INTRO = "The rules for using TripFork and sharing trips on it.";
@@ -10,14 +11,14 @@ function Terms() {
   return (
     <LegalPage title="Terms of Use" intro={INTRO}>
       <p>
-        TripFork is run by <OwnerName />. &quot;We&quot; on this page means TripFork. By using the
-        site, you agree to these terms. If you don&apos;t agree with them, please don&apos;t use it.
+        These terms cover the TripFork website. &quot;We&quot; on this page means TripFork. By using
+        the site, you agree to these terms. If you don&apos;t agree with them, please don&apos;t use it.
         Our <Link to="/privacy">Privacy Policy</Link> explains how we handle your information.
       </p>
 
       <h2>Your account</h2>
       <p>
-        You need a Google account to sign in, and you must be at least <MinimumAge />. You&apos;re
+        You need a Google account to sign in, and you must be at least {MINIMUM_AGE}. You&apos;re
         responsible for what is posted from your account.
       </p>
 
@@ -51,9 +52,9 @@ function Terms() {
       <h2>Reporting a problem</h2>
       <p>
         To report a public trip, sign in and use &quot;Report this trip&quot; on its page. To report a
-        review or person, write to <ContactEmail /> with a link to the page. If someone posted your
-        photo or writing without permission, write to the same address and tell us what it is, where it
-        appears and how to reach you.
+        review or person, use the <Link to="/contact">contact form</Link> and include a link to the page. If someone posted your
+        photo or writing without permission, use the same form to tell us what it is, where it appears and
+        how to reach you.
       </p>
 
       <h2>Check before you travel</h2>
@@ -86,8 +87,8 @@ function Terms() {
       <h2>Ending your use</h2>
       <p>
         You can stop using TripFork at any time and delete your trips in{" "}
-        <Link to="/my-itineraries">My Trips</Link>. To have your account deleted, write to{" "}
-        <ContactEmail />.
+        <Link to="/my-itineraries">My Trips</Link>, or your whole account at the bottom of your{" "}
+        <Link to="/profile">Profile page</Link>.
       </p>
 
       <h2>Changes to these terms</h2>

@@ -53,6 +53,7 @@ export default async function handler(req, res) {
     urlEntry(`${SITE_URL}/`),
     urlEntry(`${SITE_URL}/results`),
     urlEntry(`${SITE_URL}/tags`),
+    urlEntry(`${SITE_URL}/contact`),
     urlEntry(`${SITE_URL}/privacy`),
     urlEntry(`${SITE_URL}/terms`),
     ...TRIP_TAGS.map((tag) => urlEntry(`${SITE_URL}${tagPath(tag)}`)),

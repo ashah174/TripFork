@@ -3455,18 +3455,78 @@ img {
   font-size: 0.88rem;
 }
 
-.legal-placeholder {
-  padding: 1px 6px;
-  border-radius: 6px;
-  background: var(--danger-soft);
-  color: var(--danger-text);
-  font-weight: 700;
-}
-
 .legal-note {
   margin: 14px 0 0;
   color: var(--text-muted);
   font-size: 0.85rem;
+}
+
+/* ── Contact form and deleting an account ─────────────────── */
+.contact-page {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 720px;
+  margin: 0 auto;
+}
+
+.contact-page .itinerary-form h2,
+.contact-page .itinerary-form p {
+  margin: 0;
+}
+
+.contact-trap {
+  position: absolute;
+  left: -9999px;
+}
+
+.contact-submit {
+  justify-self: start;
+  padding: 13px 28px;
+  border: none;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-family: inherit;
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.contact-submit:hover {
+  background: var(--accent-hover);
+}
+
+.contact-submit:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.delete-account {
+  margin-top: 36px;
+  padding-top: 20px;
+  border-top: 1px solid var(--border);
+}
+
+.delete-account-open {
+  padding: 6px 0;
+  border: none;
+  background: none;
+  color: var(--danger-text);
+  font-family: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.report-actions .delete-account-confirm {
+  border-color: var(--danger);
+  background: var(--danger);
+  color: var(--on-danger);
+}
+
+.report-actions .delete-account-confirm:hover {
+  background: var(--danger-hover);
 }
 
 /* ── Profile ──────────────────────────────────────────────── */
@@ -3591,6 +3651,11 @@ img {
   gap: 8px;
 }
 
+.admin-row-actions a {
+  text-decoration: none;
+}
+
+.admin-row-actions a,
 .admin-row-actions button {
   display: inline-flex;
   align-items: center;
@@ -3606,6 +3671,7 @@ img {
   cursor: pointer;
 }
 
+.admin-row-actions a:hover,
 .admin-row-actions button:hover {
   background: var(--surface-muted);
 }

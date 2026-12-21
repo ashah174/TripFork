@@ -7,7 +7,13 @@ const itineraryRoutes = require("./routes/itineraries");
 const userRoutes = require("./routes/users");
 const geocodeRoutes = require("./routes/geocode");
 const adminRoutes = require("./routes/admin");
-const { apiLimiter, writeLimiter, geocodeLimiter } = require("./middleware/rateLimit");
+const contactRoutes = require("./routes/contact");
+const {
+  apiLimiter,
+  writeLimiter,
+  geocodeLimiter,
+  contactLimiter,
+} = require("./middleware/rateLimit");
 
 const app = express();
 
@@ -48,6 +54,7 @@ app.use("/api/itineraries", itineraryRoutes);
 app.use("/api/users", userRoutes);
 app.use("/api/admin", adminRoutes);
 app.use("/api/geocode", geocodeLimiter, geocodeRoutes);
+app.use("/api/contact", contactLimiter, contactRoutes);
 
 app.get("/", (req, res) => {
   res.send("TripFork backend is running");

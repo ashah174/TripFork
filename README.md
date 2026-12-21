@@ -20,6 +20,7 @@ TripFork is a travel itinerary sharing site built around copying real trips. Fin
 
 **People**
 - Sign in with Google
+- Delete your account and everything in it from the bottom of your profile
 - Favorite trips
 - Leave one rating and review per trip, then edit or delete it
 - Share a public trip with the phone's share sheet, or copy its link
@@ -59,7 +60,8 @@ TripFork is a travel itinerary sharing site built around copying real trips. Fin
 - `userprofile.jsx` — a traveler's public profile
 - `tagsindex.jsx` — all tags (`/tags`)
 - `tagpage.jsx` — trips with one tag (`/tags/<name>`)
-- `privacy.jsx`, `terms.jsx` — privacy policy and terms (`/privacy`, `/terms`). Set the owner, contact email and minimum age in `src/constants/legal.js`, and update the privacy page whenever the site collects something new or adds a service
+- `contact.jsx` — contact form (`/contact`); messages appear on the admin page
+- `privacy.jsx`, `terms.jsx` — privacy policy and terms (`/privacy`, `/terms`). Update them, and the date in `src/constants/legal.js`, whenever the site collects something new, adds a service or changes what deleting removes
 
 ### Components (`src/components`)
 - `navbar.jsx` — top navigation
@@ -98,6 +100,7 @@ All styles are in `src/App.css`. Colors are CSS variables at the top of that fil
 ## Admin Features
 Admins get an **Admin** link in the navbar that opens `/admin`, where they can:
 - See trips that visitors reported and why, then keep, hide or delete them. Reports never hide a trip on their own. People have to sign in to report, can report each trip once, and can send up to 10 reports a day.
+- Read messages from the contact form, reply by email if the sender left an address, and delete them
 - Search public trips, and hide, restore or delete them
 - Search reviews and delete them
 - Search people, and block or unblock them. Blocking hides all of a person's public trips and stops them from posting. Unblocking lets them post again; restore their trips one at a time from the Hidden list.

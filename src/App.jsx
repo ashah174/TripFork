@@ -13,6 +13,7 @@ import UserProfile from "./pages/userprofile";
 import TagPage from "./pages/tagpage";
 import TagsIndex from "./pages/tagsindex";
 import Admin from "./pages/admin";
+import Contact from "./pages/contact";
 import Privacy from "./pages/privacy";
 import Terms from "./pages/terms";
 import { AuthProvider } from "./context/AuthContext";
@@ -40,6 +41,7 @@ function App() {
               <Route path="/public" element={<Navigate to="/results" replace />} />
               <Route path="/u/:uid" element={<UserProfile />} />
               <Route path="/admin" element={<Admin />} />
+              <Route path="/contact" element={<Contact />} />
               <Route path="/privacy" element={<Privacy />} />
               <Route path="/terms" element={<Terms />} />
               <Route path="/tags" element={<TagsIndex />} />

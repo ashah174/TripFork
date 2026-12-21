@@ -42,6 +42,7 @@ export const reportItinerary = (id, data) => API.post(`/itineraries/${id}/report
 
 export const getMyProfile = () => API.get("/users/me");
 export const updateMyProfile = (data) => API.put("/users/me", data);
+export const deleteMyAccount = () => API.delete("/users/me");
 export const syncMyProfile = () => API.post("/users/me/sync");
 export const getUserProfile = (uid) => API.get(`/users/${encodeURIComponent(uid)}`);
 export const followUser = (uid) => API.post(`/users/${encodeURIComponent(uid)}/follow`);
@@ -53,10 +54,15 @@ export const getTagCounts = () => API.get("/itineraries/tags");
 // Resolves with { lat, lng, label }; 404 when the place can't be found.
 export const geocodePlace = (q, near) => API.get("/geocode", { params: { q, near } });
 
+// data: { name, email, message, leaveBlank }. Works signed out.
+export const sendContactMessage = (data) => API.post("/contact", data);
+
 // Admin only. params: { q, page } plus { status: "public" | "hidden" } for trips.
 export const getAdminSummary = () => API.get("/admin/summary");
 export const getAdminTrips = (params) => API.get("/admin/trips", { params });
 export const getAdminReports = (params) => API.get("/admin/reports", { params });
+export const getAdminMessages = (params) => API.get("/admin/messages", { params });
+export const deleteAdminMessage = (id) => API.delete(`/admin/messages/${id}`);
 export const getAdminReviews = (params) => API.get("/admin/reviews", { params });
 export const getAdminPeople = (params) => API.get("/admin/people", { params });
 export const hideTrip = (id) => API.post(`/admin/trips/${id}/hide`);
