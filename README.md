@@ -7,6 +7,7 @@ TripFork is a travel itinerary sharing site built around copying real trips. Fin
 **Trips**
 - Create, edit, and delete trips with day-by-day schedules
 - Start a trip from a PDF itinerary, then edit it before saving
+- Add costs by category (activities, food, hotel, transportation, other) and get the total, or enter one estimate
 - Upload cover and day photos, or paste an image link
 - Pin places for each day, shown as numbered, color-coded map pins with a route line
 - Keep trips private or share them publicly

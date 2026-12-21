@@ -26,6 +26,7 @@ import {
   hotelNameFrom,
   hotelSearchUrl,
 } from "../utils/booking";
+import { formatCost, getCostItems } from "../utils/costs";
 import { usePageMeta } from "../utils/usePageMeta";
 
 const TripMap = lazy(() => import("../components/tripmap"));
@@ -317,6 +318,7 @@ function ItineraryDetail() {
   const dayCount = itinerary.days?.length || 0;
   const totalCost = Number(itinerary.cost) || 0;
   const costPerDay = totalCost > 0 && duration > 0 ? Math.round(totalCost / duration) : 0;
+  const costItems = getCostItems(itinerary.costBreakdown);
   const destination = itinerary.destination;
 
   const glance = [
@@ -446,6 +448,27 @@ function ItineraryDetail() {
                 </Link>
               ))}
             </div>
+          )}
+
+          {costItems.length > 0 && (
+            <section className="trip-section">
+              <h2>Trip Cost</h2>
+              <dl className="trip-costs">
+                {costItems.map((item) => (
+                  <div key={item.key}>
+                    <dt>{item.label}</dt>
+                    <dd>{formatCost(item.amount)}</dd>
+                    <dd className="trip-cost-bar" aria-hidden="true">
+                      <span style={{ width: `${item.percent}%` }} />
+                    </dd>
+                  </div>
+                ))}
+                <div className="trip-costs-total">
+                  <dt>Total</dt>
+                  <dd>{formatCost(totalCost)}</dd>
+                </div>
+              </dl>
+            </section>
           )}
 
           {itinerary.days?.length > 0 && (

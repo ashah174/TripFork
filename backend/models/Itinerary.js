@@ -1,4 +1,5 @@
 const mongoose = require("mongoose");
+const { COST_CATEGORIES } = require("../utils/costs");
 
 const daySchema = new mongoose.Schema({
   dayNumber: Number,
@@ -29,6 +30,12 @@ const daySchema = new mongoose.Schema({
   },
 });
 
+// Optional amounts per category, for the whole trip.
+const costBreakdownSchema = new mongoose.Schema(
+  Object.fromEntries(COST_CATEGORIES.map((category) => [category, Number])),
+  { _id: false }
+);
+
 const itinerarySchema = new mongoose.Schema(
   {
     title: {
@@ -43,7 +50,10 @@ const itinerarySchema = new mongoose.Schema(
 
     duration: Number,
 
+    // The trip's total. When there's a breakdown, this is always its sum.
     cost: Number,
+
+    costBreakdown: costBreakdownSchema,
 
     image: String,
 

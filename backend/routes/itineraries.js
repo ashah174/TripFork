@@ -13,6 +13,7 @@ const { TRIP_TAGS, sanitizeTags } = require("../config/tags");
 const { geocodeDestination } = require("../utils/geocode");
 const { presentItineraries, presentItinerary } = require("../utils/present");
 const { sanitizeDays } = require("../utils/days");
+const { sanitizeCostBreakdown, sumCostBreakdown } = require("../utils/costs");
 const Follow = require("../models/Follow");
 const Report = require("../models/Report");
 
@@ -21,6 +22,7 @@ const UPDATABLE_FIELDS = [
   "destination",
   "duration",
   "cost",
+  "costBreakdown",
   "image",
   "description",
   "isPublic",
@@ -84,9 +86,22 @@ function applyUpdatableFields(itinerary, body) {
     if (body[field] !== undefined) {
       if (field === "tags") itinerary.tags = sanitizeTags(body.tags);
       else if (field === "days") itinerary.days = sanitizeDays(body.days);
-      else itinerary[field] = body[field];
+      else if (field === "costBreakdown") {
+        itinerary.costBreakdown = sanitizeCostBreakdown(body.costBreakdown);
+      } else itinerary[field] = body[field];
     }
   });
+
+  if (itinerary.costBreakdown) {
+    const total = sumCostBreakdown(itinerary.costBreakdown);
+    // An app version from before breakdowns only sends the total. If it changed,
+    // the old breakdown no longer adds up to it.
+    if (body.costBreakdown === undefined && body.cost !== undefined && Number(body.cost) !== total) {
+      itinerary.costBreakdown = undefined;
+    } else {
+      itinerary.cost = total;
+    }
+  }
 }
 
 async function updateLocation(itinerary) {
@@ -412,6 +427,7 @@ router.post("/:id/copy", requireAuth, requireNotBlocked, async (req, res) => {
       destination: source.destination,
       duration: source.duration,
       cost: source.cost,
+      costBreakdown: sanitizeCostBreakdown(source.costBreakdown),
       image: source.image,
       description: source.description,
       tags: source.tags,

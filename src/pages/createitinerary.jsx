@@ -18,6 +18,7 @@ import {
   Plus,
   Trash2,
   Camera,
+  Wallet,
 } from "lucide-react";
 import { useItineraries } from "../context/ItineraryContext";
 import { useAuth } from "../context/AuthContext";
@@ -27,7 +28,16 @@ import DayPhotosEditor from "../components/dayphotoseditor";
 import DayPlacesEditor from "../components/dayplaceseditor";
 import PdfImport from "../components/pdfimport";
 import { DEFAULT_TRIP_IMAGE } from "../utils/images";
+import { COST_CATEGORIES, formatCost, sumCosts } from "../utils/costs";
 import LegalNote from "../components/legalnote";
+
+const COST_ICONS = {
+  activities: Footprints,
+  food: Utensils,
+  hotel: BedDouble,
+  transportation: Bus,
+  other: Wallet,
+};
 
 const emptyDay = () => ({
   activities: "",
@@ -52,7 +62,9 @@ function CreateItinerary({ editMode = false }) {
   const [form, setForm] = useState({
     title: "",
     destination: "",
+    // The estimate typed in by hand. Used when no category has an amount.
     cost: "",
+    costs: {},
     image: "",
     description: "",
   });
@@ -79,7 +91,8 @@ function CreateItinerary({ editMode = false }) {
         setForm({
           title: trip.title || "",
           destination: trip.destination || "",
-          cost: trip.cost || "",
+          cost: sumCosts(trip.costBreakdown) > 0 ? "" : trip.cost || "",
+          costs: trip.costBreakdown || {},
           image: trip.image || "",
           description: trip.description || "",
         });
@@ -116,6 +129,13 @@ function CreateItinerary({ editMode = false }) {
     setForm({ ...form, [e.target.name]: e.target.value });
   };
 
+  const handleCostChange = (key, value) => {
+    setForm((prev) => ({ ...prev, costs: { ...prev.costs, [key]: value } }));
+  };
+
+  const categoryTotal = sumCosts(form.costs);
+  const typedEstimate = Number(form.cost) || 0;
+
   const handleDayChange = (index, field, value) => {
     setDays((prev) =>
       prev.map((day, i) => (i === index ? { ...day, [field]: value } : day))
@@ -135,6 +155,8 @@ function CreateItinerary({ editMode = false }) {
       title: trip.title || prev.title,
       destination: trip.destination || prev.destination,
       cost: trip.cost || prev.cost,
+      // The PDF's total replaces amounts that added up to something else.
+      costs: trip.cost ? {} : prev.costs,
       description: trip.description || prev.description,
     }));
     setDays(trip.days.map((day) => ({ ...emptyDay(), ...day })));
@@ -164,7 +186,8 @@ function CreateItinerary({ editMode = false }) {
       title: form.title,
       destination: form.destination,
       duration: days.length,
-      cost: Number(form.cost) || 0,
+      cost: categoryTotal || typedEstimate,
+      costBreakdown: form.costs,
       image: form.image || DEFAULT_TRIP_IMAGE,
       description: form.description,
       tags,
@@ -267,20 +290,62 @@ function CreateItinerary({ editMode = false }) {
           </div>
         </label>
 
-        <label>
-          Estimated Cost ($)
-          <div className="input-icon">
-            <DollarSign size={20} />
-            <input
-              type="number"
-              name="cost"
-              placeholder="Ex: 1200"
-              value={form.cost}
-              onChange={handleChange}
-              min="0"
-            />
+        <fieldset className="cost-fieldset">
+          <legend>Trip Cost ($)</legend>
+          <p className="cost-hint">
+            Fill in what you know for the whole trip and we&apos;ll add it up, or
+            skip to the end and enter one estimated total.
+          </p>
+
+          <div className="cost-fields">
+            {COST_CATEGORIES.map(({ key, label }) => {
+              const Icon = COST_ICONS[key];
+              return (
+                <label key={key} className="cost-field">
+                  <span className="subfield-label">
+                    <Icon size={15} aria-hidden="true" /> {label}
+                  </span>
+                  <input
+                    type="number"
+                    inputMode="decimal"
+                    placeholder="Optional"
+                    value={form.costs[key] ?? ""}
+                    onChange={(e) => handleCostChange(key, e.target.value)}
+                    min="0"
+                    step="any"
+                  />
+                </label>
+              );
+            })}
           </div>
-        </label>
+
+          <label className="cost-total">
+            {categoryTotal > 0 ? "Total Cost" : "Estimated Total Cost"}
+            <div className="input-icon">
+              <DollarSign size={20} />
+              <input
+                type="number"
+                inputMode="decimal"
+                name="cost"
+                placeholder="Ex: 1200"
+                value={categoryTotal > 0 ? categoryTotal : form.cost}
+                onChange={handleChange}
+                readOnly={categoryTotal > 0}
+                aria-describedby="cost-total-hint"
+                min="0"
+                step="any"
+              />
+            </div>
+          </label>
+          <p className="cost-hint" id="cost-total-hint" aria-live="polite">
+            {categoryTotal > 0 && "Added up from the amounts above."}
+            {categoryTotal > 0 &&
+              typedEstimate > categoryTotal &&
+              ` Your estimate was ${formatCost(typedEstimate)}. To keep it, put the remaining ${formatCost(
+                Math.round((typedEstimate - categoryTotal) * 100) / 100
+              )} in the categories above.`}
+          </p>
+        </fieldset>
 
         <ImageUpload
           value={form.image}
