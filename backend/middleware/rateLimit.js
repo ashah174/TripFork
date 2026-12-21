@@ -13,11 +13,12 @@ function envNumber(name, fallback) {
   return Number.isFinite(value) && value > 0 ? value : fallback;
 }
 
-function limiter({ windowMs, limit, message, skip }) {
+function limiter({ windowMs, limit, message, skip, skipFailedRequests }) {
   return rateLimit({
     windowMs,
     limit,
     skip,
+    skipFailedRequests,
     standardHeaders: "draft-8",
     legacyHeaders: false,
     message: { message },
@@ -50,4 +51,13 @@ const geocodeLimiter = limiter({
   message: "Too many place lookups. Please wait a minute and try again.",
 });
 
-module.exports = { apiLimiter, writeLimiter, geocodeLimiter };
+// The contact form works without an account, so it gets a tight limit. Messages
+// that weren't accepted (e.g. a mistyped email) don't count.
+const contactLimiter = limiter({
+  windowMs: 60 * 60 * 1000,
+  limit: envNumber("RATE_LIMIT_CONTACT", 5),
+  message: "You've sent several messages already. Please try again in an hour.",
+  skipFailedRequests: true,
+});
+
+module.exports = { apiLimiter, writeLimiter, geocodeLimiter, contactLimiter };

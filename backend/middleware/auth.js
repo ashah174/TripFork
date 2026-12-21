@@ -44,6 +44,8 @@ function toRequestUser(decoded) {
     emailVerified: decoded.email_verified === true,
     name: decoded.name,
     picture: decoded.picture,
+    // When they last signed in with Google, in seconds.
+    signedInAt: decoded.auth_time || 0,
   };
 }
 

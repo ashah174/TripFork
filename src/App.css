@@ -2268,6 +2268,22 @@ img {
   border-top: 1px solid var(--border);
 }
 
+.site-footer-links {
+  display: flex;
+  gap: 20px;
+  margin-left: auto;
+}
+
+.site-footer-links a {
+  padding: 6px 0;
+  color: var(--text-muted);
+  font-size: 0.88rem;
+}
+
+.site-footer-links a:hover {
+  color: var(--accent-text);
+}
+
 .home-band + .site-footer {
   border-top: none;
 }
@@ -3400,6 +3416,121 @@ img {
   }
 }
 
+/* ── Privacy and terms ────────────────────────────────────── */
+.legal-page {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 800px;
+  margin: 0 auto;
+  line-height: 1.65;
+}
+
+.legal-page h2 {
+  margin: 36px 0 10px;
+}
+
+.legal-page h3 {
+  margin: 22px 0 6px;
+}
+
+.legal-page > p {
+  margin: 0 0 14px;
+}
+
+.legal-page ul {
+  margin: 0 0 14px;
+  padding-left: 22px;
+}
+
+.legal-page li {
+  margin-bottom: 8px;
+}
+
+.legal-page a,
+.legal-note a {
+  color: var(--accent-text);
+  text-decoration: underline;
+}
+
+.legal-page .legal-updated {
+  margin-top: 10px;
+  font-size: 0.88rem;
+}
+
+.legal-note {
+  margin: 14px 0 0;
+  color: var(--text-muted);
+  font-size: 0.85rem;
+}
+
+/* ── Contact form and deleting an account ─────────────────── */
+.contact-page {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 720px;
+  margin: 0 auto;
+}
+
+.contact-page .itinerary-form h2,
+.contact-page .itinerary-form p {
+  margin: 0;
+}
+
+.contact-trap {
+  position: absolute;
+  left: -9999px;
+}
+
+.contact-submit {
+  justify-self: start;
+  padding: 13px 28px;
+  border: none;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-family: inherit;
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.contact-submit:hover {
+  background: var(--accent-hover);
+}
+
+.contact-submit:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.delete-account {
+  margin-top: 36px;
+  padding-top: 20px;
+  border-top: 1px solid var(--border);
+}
+
+.delete-account-open {
+  padding: 6px 0;
+  border: none;
+  background: none;
+  color: var(--danger-text);
+  font-family: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.report-actions .delete-account-confirm {
+  border-color: var(--danger);
+  background: var(--danger);
+  color: var(--on-danger);
+}
+
+.report-actions .delete-account-confirm:hover {
+  background: var(--danger-hover);
+}
+
 /* ── Profile ──────────────────────────────────────────────── */
 .profile-img--placeholder,
 .public-profile .profile-img--placeholder {
@@ -3522,6 +3653,11 @@ img {
   gap: 8px;
 }
 
+.admin-row-actions a {
+  text-decoration: none;
+}
+
+.admin-row-actions a,
 .admin-row-actions button {
   display: inline-flex;
   align-items: center;
@@ -3537,6 +3673,7 @@ img {
   cursor: pointer;
 }
 
+.admin-row-actions a:hover,
 .admin-row-actions button:hover {
   background: var(--surface-muted);
 }

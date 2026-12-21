@@ -6,6 +6,10 @@ const Follow = require("../models/Follow");
 const { requireAuth, optionalAuth, requireNotBlocked } = require("../middleware/auth");
 const { isAdminUser } = require("../config/admins");
 const { presentItineraries } = require("../utils/present");
+const { deleteAccount } = require("../utils/deleteAccount");
+
+// How recently someone must have signed in to delete their account.
+const RECENT_SIGN_IN_SECONDS = 10 * 60;
 
 const PROFILE_FIELDS = ["name", "image", "preferences"];
 
@@ -73,6 +77,27 @@ router.put("/me", requireAuth, requireNotBlocked, async (req, res) => {
   } catch (error) {
     console.error("Error updating profile:", error);
     res.status(400).json({ message: "Error updating profile" });
+  }
+});
+
+// DELETE the current user's account for good. Blocked people can use this too.
+// The app then deletes the Firebase sign-in record, unless they're blocked.
+router.delete("/me", requireAuth, async (req, res) => {
+  try {
+    if (isAdminUser(req.user)) {
+      return res.status(403).json({ message: "An admin account can't be deleted here." });
+    }
+
+    // So a device left signed in can't be used to delete the account.
+    if (Date.now() / 1000 - req.user.signedInAt > RECENT_SIGN_IN_SECONDS) {
+      return res.status(403).json({ message: "Please sign in again to delete your account." });
+    }
+
+    const { blocked } = await deleteAccount(req.user.uid);
+    res.json({ deleted: true, blocked });
+  } catch (error) {
+    console.error("Error deleting account:", error);
+    res.status(500).json({ message: "Error deleting your account" });
   }
 });
 

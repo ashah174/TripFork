@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import ItineraryCard from "../components/itinerarycard";
 import { useAuth } from "../context/AuthContext";
 import { useItineraries } from "../context/ItineraryContext";
+import LegalNote from "../components/legalnote";
 
 function Favorites() {
   const { favorites } = useItineraries();
@@ -23,6 +24,7 @@ function Favorites() {
           <button type="button" className="btn-signin" onClick={signInWithGoogle}>
             Sign in with Google
           </button>
+          <LegalNote />
         </div>
       ) : favorites.length > 0 ? (
         <>

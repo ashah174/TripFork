@@ -27,6 +27,7 @@ import DayPhotosEditor from "../components/dayphotoseditor";
 import DayPlacesEditor from "../components/dayplaceseditor";
 import PdfImport from "../components/pdfimport";
 import { DEFAULT_TRIP_IMAGE } from "../utils/images";
+import LegalNote from "../components/legalnote";
 
 const emptyDay = () => ({
   activities: "",
@@ -228,10 +229,11 @@ function CreateItinerary({ editMode = false }) {
 
       <form className="itinerary-form" onSubmit={handleSubmit}>
         {authReady && !user && (
-          <p className="form-notice">
+          <div className="form-notice">
             You can plan now and sign in when you save. Pinning places on the
             map needs you to sign in first.
-          </p>
+            <LegalNote />
+          </div>
         )}
 
         {!editMode && <PdfImport onImport={handleImport} onUndo={undoImport} />}

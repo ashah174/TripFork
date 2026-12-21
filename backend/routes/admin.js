@@ -1,6 +1,7 @@
 const express = require("express");
 const mongoose = require("mongoose");
 const router = express.Router();
+const ContactMessage = require("../models/ContactMessage");
 const Itinerary = require("../models/Itinerary");
 const Report = require("../models/Report");
 const User = require("../models/User");
@@ -72,7 +73,15 @@ function resolveReports(tripId) {
 router.get(
   "/summary",
   handle("Error getting admin totals", async (req, res) => {
-    const [publicTrips, hiddenTrips, people, blockedPeople, reviews, reported] = await Promise.all([
+    const [
+      publicTrips,
+      hiddenTrips,
+      people,
+      blockedPeople,
+      reviews,
+      reported,
+      messages,
+    ] = await Promise.all([
       Itinerary.countDocuments(PUBLIC_TRIPS),
       Itinerary.countDocuments(HIDDEN_TRIPS),
       User.countDocuments(),
@@ -81,10 +90,12 @@ router.get(
         { $group: { _id: null, count: { $sum: { $size: { $ifNull: ["$comments", []] } } } } },
       ]),
       Report.aggregate([...REPORTED_TRIPS, { $count: "count" }]),
+      ContactMessage.countDocuments(),
     ]);
 
     res.json({
       reportedTrips: reported[0]?.count || 0,
+      messages,
       publicTrips,
       hiddenTrips,
       people,
@@ -223,6 +234,48 @@ router.post(
     }
     const { modifiedCount } = await resolveReports(req.params.id);
     res.json({ resolved: modifiedCount });
+  })
+);
+
+// GET messages from the contact form, newest first. Query: q, page.
+router.get(
+  "/messages",
+  handle("Error getting messages", async (req, res) => {
+    const page = readPage(req.query);
+    const search = readSearch(req.query);
+    const match = search ? { $or: [{ name: search }, { email: search }, { message: search }] } : {};
+
+    const [messages, total] = await Promise.all([
+      ContactMessage.find(match)
+        .sort({ createdAt: -1, _id: -1 })
+        .skip((page - 1) * PAGE_SIZE)
+        .limit(PAGE_SIZE)
+        .lean(),
+      ContactMessage.countDocuments(match),
+    ]);
+
+    const results = messages.map((item) => ({
+      _id: item._id,
+      name: item.name,
+      email: item.email || "",
+      message: item.message,
+      date: item.createdAt,
+    }));
+
+    res.json(pageResponse(results, total, page));
+  })
+);
+
+// DELETE a message once it's dealt with
+router.delete(
+  "/messages/:id",
+  handle("Error deleting message", async (req, res) => {
+    const deleted =
+      mongoose.isValidObjectId(req.params.id) &&
+      (await ContactMessage.findByIdAndDelete(req.params.id));
+
+    if (!deleted) return res.status(404).json({ message: "Message not found" });
+    res.json({ deleted: true });
   })
 );
 

@@ -7,6 +7,8 @@ import { getFollowing, getMyProfile, updateMyProfile } from "../services/api";
 import ImageUpload from "../components/imageupload";
 import { optimizedImageUrl } from "../utils/images";
 import ItineraryCard from "../components/itinerarycard";
+import LegalNote from "../components/legalnote";
+import DeleteAccount from "../components/deleteaccount";
 
 const EMPTY_PROFILE = { name: "", image: "", preferences: "" };
 
@@ -51,6 +53,7 @@ function Profile() {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [following, setFollowing] = useState([]);
+  const [accountDeleted, setAccountDeleted] = useState(false);
   const viewerUid = user?.uid;
 
   useEffect(() => {
@@ -115,6 +118,18 @@ function Profile() {
     };
   }, [user]);
 
+  if (!user && accountDeleted) {
+    return (
+      <div className="page">
+        <div className="profile-card" role="status">
+          <h2>Your account is deleted</h2>
+          <p>Your profile, trips and reviews are gone. Thanks for trying TripFork.</p>
+          <Link to="/">Go to the homepage</Link>
+        </div>
+      </div>
+    );
+  }
+
   if (!user) {
     return (
       <div className="page">
@@ -124,6 +139,7 @@ function Profile() {
           <button className="btn-signin" onClick={signInWithGoogle}>
             Sign in with Google
           </button>
+          <LegalNote />
         </div>
       </div>
     );
@@ -318,6 +334,8 @@ function Profile() {
             <button className="btn-signout" onClick={logout}>
               Sign Out
             </button>
+
+            {!isAdmin && <DeleteAccount onDeleted={() => setAccountDeleted(true)} />}
           </>
         )}
       </div>
