@@ -57,6 +57,9 @@ export const deleteCommentFromItinerary = (id, commentId) =>
 export const updateItineraryPrivacy = (id, isPublic) =>
   API.put(`/itineraries/${id}`, { isPublic });
 
+// data: { reason, details }. Only admins see reports.
+export const reportItinerary = (id, data) => API.post(`/itineraries/${id}/report`, data);
+
 export const getMyProfile = () => API.get("/users/me");
 export const updateMyProfile = (data) => API.put("/users/me", data);
 export const syncMyProfile = () => API.post("/users/me/sync");
@@ -73,9 +76,11 @@ export const geocodePlace = (q, near) => API.get("/geocode", { params: { q, near
 // Admin only. params: { q, page } plus { status: "public" | "hidden" } for trips.
 export const getAdminSummary = () => API.get("/admin/summary");
 export const getAdminTrips = (params) => API.get("/admin/trips", { params });
+export const getAdminReports = (params) => API.get("/admin/reports", { params });
 export const getAdminReviews = (params) => API.get("/admin/reviews", { params });
 export const getAdminPeople = (params) => API.get("/admin/people", { params });
 export const hideTrip = (id) => API.post(`/admin/trips/${id}/hide`);
+export const keepTrip = (id) => API.post(`/admin/trips/${id}/keep`);
 export const restoreTrip = (id) => API.post(`/admin/trips/${id}/restore`);
 export const blockPerson = (uid) =>
   API.post(`/admin/people/${encodeURIComponent(uid)}/block`);
