@@ -1,11 +1,12 @@
 import { useEffect, useState } from "react";
 import ItineraryCard from "../components/itinerarycard";
 import { Link } from "react-router-dom";
-import { getFeed, getItineraryById, searchItineraries } from "../services/api";
+import { getFeaturedTrip, getFeed, searchItineraries } from "../services/api";
 import { useAuth } from "../context/AuthContext";
 import TagLinks from "../components/taglinks";
 import HeroCarousel from "../components/herocarousel";
 import { FEATURED_TRIP_ID, HERO_TRIP_COUNT } from "../constants/featured";
+import { saveHeroTrip, savedHeroTrip } from "../utils/herotrip";
 import { getTripPhotos } from "../utils/pickPhoto";
 
 const RECOMMENDED_COUNT = 6;
@@ -17,21 +18,26 @@ function Home() {
   const { user } = useAuth();
   const viewerUid = user?.uid;
   const [feed, setFeed] = useState(null);
+  // Starts with the trip from the last visit, so its photo shows right away.
   // undefined while loading; null when no trip is set or it can't be shown.
-  const [featured, setFeatured] = useState(FEATURED_TRIP_ID ? undefined : null);
+  const [featured, setFeatured] = useState(() =>
+    FEATURED_TRIP_ID ? savedHeroTrip(FEATURED_TRIP_ID) || undefined : null
+  );
 
   useEffect(() => {
     if (!FEATURED_TRIP_ID) return;
 
     let ignore = false;
 
-    getItineraryById(FEATURED_TRIP_ID)
-      .then((response) => {
-        const trip = response.data;
-        if (!ignore) setFeatured(trip.isPublic && getTripPhotos(trip).length > 0 ? trip : null);
+    getFeaturedTrip(FEATURED_TRIP_ID)
+      .then((trip) => {
+        const usable = trip?.isPublic && getTripPhotos(trip).length > 0 ? trip : null;
+        saveHeroTrip(usable);
+        if (!ignore) setFeatured(usable);
       })
       .catch(() => {
-        if (!ignore) setFeatured(null);
+        // Keep the trip from the last visit, if there is one.
+        if (!ignore) setFeatured((current) => current ?? null);
       });
 
     return () => {

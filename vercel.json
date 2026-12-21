@@ -4,6 +4,7 @@
   "outputDirectory": "dist",
   "functions": {
     "api/trip-page.js": { "includeFiles": "dist/index.html", "maxDuration": 15 },
+    "api/featured.js": { "maxDuration": 60 },
     "api/sitemap.js": { "maxDuration": 60 }
   },
   "rewrites": [
