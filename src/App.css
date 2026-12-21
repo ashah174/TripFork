@@ -3299,6 +3299,73 @@ img {
   font-size: 0.95rem;
 }
 
+/* ── Import from a PDF ────────────────────────────────────── */
+.pdf-import {
+  display: grid;
+  gap: 14px;
+  padding: 18px;
+  border-radius: 14px;
+  background: var(--surface-muted);
+  border: 1.5px solid var(--border);
+  color: var(--text);
+}
+
+.pdf-import p {
+  margin: 0;
+}
+
+.pdf-import-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.pdf-import-row > div {
+  flex: 1 1 260px;
+}
+
+.pdf-import-title {
+  font-weight: 800;
+}
+
+.pdf-import-text {
+  color: var(--text-muted);
+  font-size: 0.95rem;
+}
+
+.pdf-import-result {
+  display: grid;
+  gap: 10px;
+  justify-items: start;
+  padding-top: 14px;
+  border-top: 1.5px solid var(--border);
+  font-size: 0.95rem;
+}
+
+.pdf-import-result summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.pdf-import-result ul {
+  margin: 8px 0 0;
+  padding-left: 20px;
+  overflow-wrap: anywhere;
+}
+
+/* Grow with the text, so an imported day can be read without scrolling. */
+.day-subfields .day-subfield {
+  align-content: start;
+}
+
+.day-subfield textarea {
+  field-sizing: content;
+  min-height: 62px;
+  max-height: 320px;
+}
+
 /* ── My Trips cards ───────────────────────────────────────── */
 .my-trip-card .trip-card-details {
   flex: 1;

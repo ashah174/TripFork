@@ -6,6 +6,7 @@ TripFork is a travel itinerary sharing site built around copying real trips. Fin
 
 **Trips**
 - Create, edit, and delete trips with day-by-day schedules
+- Start a trip from a PDF itinerary, then edit it before saving
 - Upload cover and day photos, or paste an image link
 - Pin places for each day, shown as numbered, color-coded map pins with a route line
 - Keep trips private or share them publicly
@@ -35,6 +36,7 @@ TripFork is a travel itinerary sharing site built around copying real trips. Fin
 - **Vite** — local dev server and build tool
 - **vite-plugin-pwa** — makes the site installable as a phone app
 - **React Router** — client-side page navigation
+- **PDF.js** — reads itinerary PDFs in the browser
 - **Leaflet / React Leaflet** — trip maps, using OpenStreetMap
 - **Firebase** — Google Authentication for user login
 - **Cloudinary** — photo uploads
@@ -68,7 +70,17 @@ TripFork is a travel itinerary sharing site built around copying real trips. Fin
 - `photogallery.jsx` — day photos with a full-screen viewer
 - `dayphotoseditor.jsx`, `dayplaceseditor.jsx` — add photos and places to a day
 - `imageupload.jsx` — photo upload
+- `pdfimport.jsx` — fills in the trip form from a PDF
 - `tagpicker.jsx`, `taglinks.jsx` — choose tags and link to tag pages
+
+### PDF import (`src/utils`)
+The PDF is read on the traveler's device and never uploaded, and no AI service is involved. It needs real text (not a scan) and works best with English itineraries that have day or date headings.
+- `readpdf.js` — opens the PDF; loaded only when someone picks a file
+- `pdflines.js` — puts the PDF's text back into lines and table cells
+- `parseitinerary.js` — sorts the lines into days and form fields
+- `privatedetails.js` — takes out booking codes, phone numbers, and similar details
+
+Run `npm test` after changing these.
 
 ### Context (`src/context`)
 - `AuthContext.jsx` — Google sign-in state
@@ -163,6 +175,7 @@ Page views are counted automatically. These events are tracked as well (defined 
 | --- | --- |
 | `signup` | Someone signs in with Google for the first time |
 | `trip_created` | A trip is saved for the first time |
+| `pdf_imported` | A PDF itinerary fills in the trip form |
 | `trip_published` | A trip is switched to public |
 | `trip_shared` | A trip is sent through the share sheet |
 | `link_copied` | A trip's link is copied |
