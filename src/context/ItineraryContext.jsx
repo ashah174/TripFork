@@ -103,16 +103,18 @@ export function ItineraryProvider({ children }) {
     }
   };
 
+  // Resolves with whether the trip was deleted.
   const deleteItinerary = async (id) => {
     try {
       await deleteItineraryRequest(id);
     } catch (error) {
       console.error("Error deleting itinerary:", error);
-      return;
+      return false;
     }
 
     setMyItineraries((prev) => prev.filter((item) => getTripId(item) !== String(id)));
     setFavorites((prev) => prev.filter((item) => getTripId(item) !== String(id)));
+    return true;
   };
 
   const toggleFavorite = async (itinerary) => {

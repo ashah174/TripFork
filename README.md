@@ -83,11 +83,12 @@ All styles are in `src/App.css`. Colors are CSS variables at the top of that fil
 - `HERO_TRIP_COUNT` — how many top-rated trips to show when no trip is set. More than 1 turns the hero into a slider.
 
 ## Admin Features
-- Delete any trip or review
-- Moderate user-generated content
-- Admin indicator on the user's profile
+Admins get an **Admin** link in the navbar that opens `/admin`, where they can:
+- Search public trips, and hide, restore or delete them
+- Search reviews and delete them
+- Search people, and block or unblock them. Blocking hides all of a person's public trips and stops them from posting. Unblocking lets them post again; restore their trips one at a time from the Hidden list.
 
-Admins are listed in `backend/config/admins.js` and `src/context/AuthContext.jsx`. Keep the two lists in sync.
+Admins are listed in `backend/config/admins.js`, or in the backend's `ADMIN_EMAILS` and `ADMIN_UIDS` environment variables. The backend checks every admin action and tells the app who is an admin.
 
 ## Database
 

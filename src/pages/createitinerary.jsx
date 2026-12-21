@@ -182,7 +182,11 @@ function CreateItinerary({ editMode = false }) {
       }, 1200);
     } catch (error) {
       console.error("Error saving itinerary:", error);
-      setSaveError("Couldn't save your trip. Your changes are still here, so please try again.");
+      // 403 explains why, e.g. the account is blocked or an admin hid the trip.
+      setSaveError(
+        (error.response?.status === 403 && error.response.data?.message) ||
+          "Couldn't save your trip. Your changes are still here, so please try again."
+      );
     }
   };
 

@@ -1,7 +1,12 @@
 const express = require("express");
 const router = express.Router();
 const Itinerary = require("../models/Itinerary");
-const { requireAuth, optionalAuth, requireAdmin } = require("../middleware/auth");
+const {
+  requireAuth,
+  optionalAuth,
+  requireAdmin,
+  requireNotBlocked,
+} = require("../middleware/auth");
 const { isAdminUser } = require("../config/admins");
 const { TRIP_TAGS, sanitizeTags } = require("../config/tags");
 const { geocodeDestination } = require("../utils/geocode");
@@ -353,7 +358,7 @@ router.get("/:id", optionalAuth, async (req, res) => {
 });
 
 // CREATE itinerary
-router.post("/", requireAuth, async (req, res) => {
+router.post("/", requireAuth, requireNotBlocked, async (req, res) => {
   try {
     const newItinerary = new Itinerary({
       ownerUid: req.user.uid,
@@ -373,7 +378,7 @@ router.post("/", requireAuth, async (req, res) => {
 });
 
 // COPY a visible itinerary into the current user's trips as a private draft
-router.post("/:id/copy", requireAuth, async (req, res) => {
+router.post("/:id/copy", requireAuth, requireNotBlocked, async (req, res) => {
   try {
     const source = await Itinerary.findById(req.params.id);
 
@@ -413,7 +418,7 @@ router.post("/:id/copy", requireAuth, async (req, res) => {
 });
 
 // CLAIM itinerary (only if it has no owner yet)
-router.post("/:id/claim", requireAuth, async (req, res) => {
+router.post("/:id/claim", requireAuth, requireNotBlocked, async (req, res) => {
   try {
     const itinerary = await Itinerary.findById(req.params.id);
 
@@ -437,7 +442,7 @@ router.post("/:id/claim", requireAuth, async (req, res) => {
 });
 
 // UPDATE itinerary (owner or admin only)
-router.put("/:id", requireAuth, async (req, res) => {
+router.put("/:id", requireAuth, requireNotBlocked, async (req, res) => {
   try {
     const itinerary = await Itinerary.findById(req.params.id);
 
@@ -451,6 +456,15 @@ router.put("/:id", requireAuth, async (req, res) => {
 
     const previousDestination = itinerary.destination;
     applyUpdatableFields(itinerary, req.body);
+
+    if (itinerary.isPublic && itinerary.hiddenByAdmin) {
+      if (!isAdminUser(req.user)) {
+        return res.status(403).json({
+          message: "A TripFork admin hid this trip, so it can't be made public.",
+        });
+      }
+      itinerary.hiddenByAdmin = false;
+    }
 
     if (itinerary.destination !== previousDestination || itinerary.location?.lat == null) {
       await updateLocation(itinerary);
@@ -528,7 +542,7 @@ router.delete("/:id/favorite", requireAuth, async (req, res) => {
 });
 
 // ADD comment
-router.post("/:id/comments", requireAuth, async (req, res) => {
+router.post("/:id/comments", requireAuth, requireNotBlocked, async (req, res) => {
   try {
     const review = parseReview(req.body);
     if (review.error) {
@@ -573,7 +587,7 @@ router.post("/:id/comments", requireAuth, async (req, res) => {
 });
 
 // UPDATE comment (author or admin only)
-router.put("/:id/comments/:commentId", requireAuth, async (req, res) => {
+router.put("/:id/comments/:commentId", requireAuth, requireNotBlocked, async (req, res) => {
   try {
     const review = parseReview(req.body);
     if (review.error) {

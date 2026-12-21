@@ -118,6 +118,10 @@ function ItineraryCard({ trip, onTogglePrivacy, onDelete, onEdit }) {
             <>
               <Globe size={12} /> Public
             </>
+          ) : trip.hiddenByAdmin ? (
+            <>
+              <Lock size={12} /> Hidden by TripFork
+            </>
           ) : (
             <>
               <Lock size={12} /> Private
@@ -173,22 +177,24 @@ function ItineraryCard({ trip, onTogglePrivacy, onDelete, onEdit }) {
             <Pencil size={14} /> Edit
           </button>
 
-          <button
-            className={`privacy-toggle-btn ${
-              trip.isPublic ? "btn-make-private" : "btn-make-public"
-            }`}
-            onClick={() => onTogglePrivacy(tripId)}
-          >
-            {trip.isPublic ? (
-              <>
-                <Lock size={14} /> Make Private
-              </>
-            ) : (
-              <>
-                <Globe size={14} /> Share Publicly
-              </>
-            )}
-          </button>
+          {!trip.hiddenByAdmin && (
+            <button
+              className={`privacy-toggle-btn ${
+                trip.isPublic ? "btn-make-private" : "btn-make-public"
+              }`}
+              onClick={() => onTogglePrivacy(tripId)}
+            >
+              {trip.isPublic ? (
+                <>
+                  <Lock size={14} /> Make Private
+                </>
+              ) : (
+                <>
+                  <Globe size={14} /> Share Publicly
+                </>
+              )}
+            </button>
+          )}
 
           <button className="delete-btn" onClick={() => onDelete(tripId)}>
             <Trash2 size={14} /> Delete

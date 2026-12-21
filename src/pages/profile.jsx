@@ -238,9 +238,9 @@ function Profile() {
             <p>{profile.preferences || "No travel preferences added yet."}</p>
 
             {isAdmin && (
-              <p className="icon-text profile-admin-label">
-                <ShieldCheck size={18} /> Admin Account
-              </p>
+              <Link to="/admin" className="icon-text profile-admin-label">
+                <ShieldCheck size={18} /> Open admin page
+              </Link>
             )}
 
             <h2>Following</h2>

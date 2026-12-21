@@ -3,7 +3,8 @@ const router = express.Router();
 const User = require("../models/User");
 const Itinerary = require("../models/Itinerary");
 const Follow = require("../models/Follow");
-const { requireAuth, optionalAuth } = require("../middleware/auth");
+const { requireAuth, optionalAuth, requireNotBlocked } = require("../middleware/auth");
+const { isAdminUser } = require("../config/admins");
 const { presentItineraries } = require("../utils/present");
 
 const PROFILE_FIELDS = ["name", "image", "preferences"];
@@ -19,6 +20,7 @@ function toProfile(user) {
 
 // CREATE the current user's profile on sign-in if it doesn't exist yet,
 // seeded from their Google name and photo. Never overwrites existing values.
+// Also tells the app whether to show admin controls.
 router.post("/me/sync", requireAuth, async (req, res) => {
   try {
     const user = await User.findOneAndUpdate(
@@ -33,7 +35,7 @@ router.post("/me/sync", requireAuth, async (req, res) => {
       { returnDocument: "after", upsert: true }
     );
 
-    res.json(toProfile(user));
+    res.json({ ...toProfile(user), isAdmin: isAdminUser(req.user) });
   } catch (error) {
     console.error("Error syncing profile:", error);
     res.status(500).json({ message: "Error syncing profile" });
@@ -52,7 +54,7 @@ router.get("/me", requireAuth, async (req, res) => {
 });
 
 // UPDATE (or create) the current user's profile
-router.put("/me", requireAuth, async (req, res) => {
+router.put("/me", requireAuth, requireNotBlocked, async (req, res) => {
   try {
     const update = {};
     PROFILE_FIELDS.forEach((field) => {
@@ -94,7 +96,7 @@ router.get("/me/following", requireAuth, async (req, res) => {
 });
 
 // FOLLOW a user
-router.post("/:uid/follow", requireAuth, async (req, res) => {
+router.post("/:uid/follow", requireAuth, requireNotBlocked, async (req, res) => {
   try {
     const followee = req.params.uid;
 
@@ -154,7 +156,10 @@ router.get("/:uid", optionalAuth, async (req, res) => {
         req.user ? Follow.exists({ follower: req.user.uid, followee: uid }) : null,
       ]);
 
-    if (!user && itineraries.length === 0) {
+    // A blocked person's name and photo shouldn't stay up either.
+    const isBlocked = user?.blocked && !isAdminUser(req.user);
+
+    if (isBlocked || (!user && itineraries.length === 0)) {
       return res.status(404).json({ message: "User not found" });
     }
 

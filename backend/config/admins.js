@@ -1,16 +1,20 @@
-const ADMIN_EMAILS = [
-  "akankshdivyananda@gmail.com",
-  "ashah174@ucr.edu",
-  "sraju007@ucr.edu",
-  "saachi.raju@gmail.com",
-  "saachiraju@gmail.com",
+// Reads a comma-separated environment variable, so an admin can be added on the
+// server without putting their details in this public repository.
+function envList(name) {
+  return (process.env[name] || "")
+    .split(",")
+    .map((value) => value.trim())
+    .filter(Boolean);
+}
+
+// This repository is public, so list admins by Firebase UID (the last part of
+// their public profile link, /u/<uid>) and keep email addresses out of it.
+const ADMIN_UIDS = [
+  "TojXdbSulsb9HsC1mwBMUGzKbK33", // Site owner
+  ...envList("ADMIN_UIDS"),
 ];
 
-// Firebase UIDs for the same admins, used as a fallback identity check for
-// accounts whose Google sign-in doesn't produce an email claim.
-const ADMIN_UIDS = [
-  "mNZ6TLxsCVXJsZ7hAqhKavsPmxt1", // ashah174@ucr.edu
-];
+const ADMIN_EMAILS = envList("ADMIN_EMAILS");
 
 function isAdminEmail(email) {
   return !!email && ADMIN_EMAILS.includes(email);
@@ -18,7 +22,11 @@ function isAdminEmail(email) {
 
 function isAdminUser(user) {
   if (!user) return false;
-  return isAdminEmail(user.email) || (!!user.uid && ADMIN_UIDS.includes(user.uid));
+  // An email only counts once Google has verified it belongs to this account.
+  return (
+    (user.emailVerified === true && isAdminEmail(user.email)) ||
+    (!!user.uid && ADMIN_UIDS.includes(user.uid))
+  );
 }
 
 module.exports = { ADMIN_EMAILS, ADMIN_UIDS, isAdminEmail, isAdminUser };
