@@ -2268,6 +2268,22 @@ img {
   border-top: 1px solid var(--border);
 }
 
+.site-footer-links {
+  display: flex;
+  gap: 20px;
+  margin-left: auto;
+}
+
+.site-footer-links a {
+  padding: 6px 0;
+  color: var(--text-muted);
+  font-size: 0.88rem;
+}
+
+.site-footer-links a:hover {
+  color: var(--accent-text);
+}
+
 .home-band + .site-footer {
   border-top: none;
 }
@@ -3551,4 +3567,59 @@ img {
 .admin-row-actions button:disabled {
   opacity: 0.6;
   cursor: default;
+}
+
+/* ── Privacy and terms ────────────────────────────────────── */
+.legal-page {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 800px;
+  margin: 0 auto;
+  line-height: 1.65;
+}
+
+.legal-page h2 {
+  margin: 36px 0 10px;
+}
+
+.legal-page h3 {
+  margin: 22px 0 6px;
+}
+
+.legal-page > p {
+  margin: 0 0 14px;
+}
+
+.legal-page ul {
+  margin: 0 0 14px;
+  padding-left: 22px;
+}
+
+.legal-page li {
+  margin-bottom: 8px;
+}
+
+.legal-page a,
+.legal-note a {
+  color: var(--accent-text);
+  text-decoration: underline;
+}
+
+.legal-page .legal-updated {
+  margin-top: 10px;
+  font-size: 0.88rem;
+}
+
+.legal-placeholder {
+  padding: 1px 6px;
+  border-radius: 6px;
+  background: var(--danger-soft);
+  color: var(--danger-text);
+  font-weight: 700;
+}
+
+.legal-note {
+  margin: 14px 0 0;
+  color: var(--text-muted);
+  font-size: 0.85rem;
 }

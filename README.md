@@ -59,6 +59,7 @@ TripFork is a travel itinerary sharing site built around copying real trips. Fin
 - `userprofile.jsx` — a traveler's public profile
 - `tagsindex.jsx` — all tags (`/tags`)
 - `tagpage.jsx` — trips with one tag (`/tags/<name>`)
+- `privacy.jsx`, `terms.jsx` — privacy policy and terms (`/privacy`, `/terms`). Set the owner, contact email and minimum age in `src/constants/legal.js`, and update the privacy page whenever the site collects something new or adds a service
 
 ### Components (`src/components`)
 - `navbar.jsx` — top navigation

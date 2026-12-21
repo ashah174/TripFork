@@ -7,6 +7,7 @@ import { getFollowing, getMyProfile, updateMyProfile } from "../services/api";
 import ImageUpload from "../components/imageupload";
 import { optimizedImageUrl } from "../utils/images";
 import ItineraryCard from "../components/itinerarycard";
+import LegalNote from "../components/legalnote";
 
 const EMPTY_PROFILE = { name: "", image: "", preferences: "" };
 
@@ -124,6 +125,7 @@ function Profile() {
           <button className="btn-signin" onClick={signInWithGoogle}>
             Sign in with Google
           </button>
+          <LegalNote />
         </div>
       </div>
     );

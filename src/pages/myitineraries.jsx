@@ -18,6 +18,7 @@ import {
 import { useItineraries } from "../context/ItineraryContext";
 import { useAuth } from "../context/AuthContext";
 import { DEFAULT_TRIP_IMAGE, optimizedImageUrl } from "../utils/images";
+import LegalNote from "../components/legalnote";
 
 function DaySchedule({ days }) {
   if (!days || days.length === 0) return null;
@@ -237,6 +238,7 @@ function MyItineraries() {
           <button type="button" className="btn-signin" onClick={signInWithGoogle}>
             Sign in with Google
           </button>
+          <LegalNote />
         </div>
       ) : myItineraries.length === 0 ? (
         <div className="empty-state">
