@@ -3356,6 +3356,10 @@ img {
 }
 
 /* Grow with the text, so an imported day can be read without scrolling. */
+.day-subfields .day-subfield {
+  align-content: start;
+}
+
 .day-subfield textarea {
   field-sizing: content;
   min-height: 62px;
