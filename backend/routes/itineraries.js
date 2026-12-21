@@ -1,4 +1,5 @@
 const express = require("express");
+const mongoose = require("mongoose");
 const router = express.Router();
 const Itinerary = require("../models/Itinerary");
 const {
@@ -13,6 +14,7 @@ const { geocodeDestination } = require("../utils/geocode");
 const { presentItineraries, presentItinerary } = require("../utils/present");
 const { sanitizeDays } = require("../utils/days");
 const Follow = require("../models/Follow");
+const Report = require("../models/Report");
 
 const UPDATABLE_FIELDS = [
   "title",
@@ -109,6 +111,25 @@ function parseReview(body) {
   }
 
   return { rating: Math.round(rating * 10) / 10, text };
+}
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+const MAX_REPORTS_PER_DAY = 10;
+// MongoDB error code for breaking a unique index.
+const DUPLICATE_KEY = 11000;
+
+// Returns { reason, details } or { error } for a report request body.
+function parseReport(body) {
+  const details = typeof body?.details === "string" ? body.details.trim() : "";
+
+  if (!Report.REPORT_REASONS.includes(body?.reason)) {
+    return { error: "Please choose a reason for your report." };
+  }
+  if (details.length > Report.MAX_REPORT_DETAILS) {
+    return { error: `Details can be at most ${Report.MAX_REPORT_DETAILS} characters.` };
+  }
+
+  return { reason: body.reason, details };
 }
 
 async function sendItinerary(res, itinerary, status = 200) {
@@ -492,10 +513,65 @@ router.delete("/:id", requireAuth, async (req, res) => {
     }
 
     await itinerary.deleteOne();
+    await Report.deleteMany({ trip: itinerary._id });
     res.json({ message: "Itinerary deleted" });
   } catch (error) {
     console.error("Error deleting itinerary:", error);
     res.status(500).json({ message: "Error deleting itinerary" });
+  }
+});
+
+// REPORT a public itinerary to the admins. This never changes the trip itself.
+router.post("/:id/report", requireAuth, requireNotBlocked, async (req, res) => {
+  try {
+    const report = parseReport(req.body);
+    if (report.error) {
+      return res.status(400).json({ message: report.error });
+    }
+
+    const itinerary =
+      mongoose.isValidObjectId(req.params.id) &&
+      (await Itinerary.findOne({ _id: req.params.id, isPublic: true }, "ownerUid").lean());
+
+    if (!itinerary) {
+      return res.status(404).json({ message: "Itinerary not found" });
+    }
+
+    const reporterUid = req.user.uid;
+
+    if (itinerary.ownerUid === reporterUid) {
+      return res.status(403).json({ message: "You can't report your own trip." });
+    }
+
+    const alreadyReported = { message: "You've already reported this trip." };
+
+    if (await Report.exists({ trip: itinerary._id, reporterUid })) {
+      return res.status(409).json(alreadyReported);
+    }
+
+    const today = await Report.countDocuments({
+      reporterUid,
+      createdAt: { $gte: new Date(Date.now() - DAY_MS) },
+    });
+
+    if (today >= MAX_REPORTS_PER_DAY) {
+      return res.status(429).json({
+        message: "You've sent a lot of reports today. Please try again tomorrow.",
+      });
+    }
+
+    try {
+      await Report.create({ trip: itinerary._id, reporterUid, ...report });
+    } catch (error) {
+      // Two clicks at once: the unique index lets only the first one in.
+      if (error?.code === DUPLICATE_KEY) return res.status(409).json(alreadyReported);
+      throw error;
+    }
+
+    res.status(201).json({ reported: true });
+  } catch (error) {
+    console.error("Error reporting itinerary:", error);
+    res.status(500).json({ message: "Error reporting itinerary" });
   }
 });
 

@@ -1,23 +1,34 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { Ban, EyeOff, RotateCcw, Search, Star, Trash2, UserCheck } from "lucide-react";
+import { Ban, Check, EyeOff, Flag, RotateCcw, Search, Star, Trash2, UserCheck } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import { useItineraries } from "../context/ItineraryContext";
 import {
   blockPerson,
   deleteCommentFromItinerary,
   getAdminPeople,
+  getAdminReports,
   getAdminReviews,
   getAdminSummary,
   getAdminTrips,
   hideTrip,
+  keepTrip,
   restoreTrip,
   unblockPerson,
 } from "../services/api";
+import { reportReasonLabel } from "../constants/reports";
 import { optimizedImageUrl } from "../utils/images";
 import { usePageMeta } from "../utils/usePageMeta";
 
 const TABS = [
+  {
+    key: "reported",
+    label: "Reported",
+    count: "reportedTrips",
+    search: "Search by title or place",
+    empty: "No reported trips. Nothing needs your attention.",
+    load: getAdminReports,
+  },
   {
     key: "public",
     label: "Public trips",
@@ -83,7 +94,7 @@ function AdminRow({ image, title, meta, children, actions }) {
 function AdminPanel({ viewerUid }) {
   const { deleteItinerary } = useItineraries();
 
-  const [tabKey, setTabKey] = useState("public");
+  const [tabKey, setTabKey] = useState("reported");
   const [draft, setDraft] = useState("");
   const [q, setQ] = useState("");
   const [page, setPage] = useState(1);
@@ -201,6 +212,11 @@ function AdminPanel({ viewerUid }) {
         }
         actions={
           <>
+            {tabKey === "reported" && (
+              <button type="button" disabled={busy} onClick={() => run("", () => keepTrip(trip._id))}>
+                <Check size={14} /> Keep
+              </button>
+            )}
             {tabKey === "hidden" ? (
               <button type="button" disabled={busy} onClick={() => run("", () => restoreTrip(trip._id))}>
                 <RotateCcw size={14} /> Restore
@@ -224,7 +240,32 @@ function AdminPanel({ viewerUid }) {
             </button>
           </>
         }
-      />
+      >
+        {trip.reports && (
+          <>
+            <p className="admin-report-count">
+              <Flag size={13} aria-hidden="true" /> {trip.reportCount} report
+              {trip.reportCount !== 1 ? "s" : ""}
+              {trip.reportCount > trip.reports.length && ` (newest ${trip.reports.length} shown)`}
+            </p>
+            <ul className="admin-reports">
+              {trip.reports.map((report) => (
+                <li key={report._id}>
+                  <strong>{reportReasonLabel(report.reason)}</strong>
+                  {report.details && <p className="admin-row-text">{report.details}</p>}
+                  <p className="admin-row-meta">
+                    from{" "}
+                    <Link to={`/u/${report.reporterUid}`}>
+                      {report.reporterName || "TripFork traveler"}
+                    </Link>{" "}
+                    · {formatDate(report.date)}
+                  </p>
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
+      </AdminRow>
     );
   };
 
@@ -323,7 +364,7 @@ function AdminPanel({ viewerUid }) {
             onClick={() => openTab(item.key)}
           >
             {item.label}
-            {summary && ` (${summary[item.count].toLocaleString()})`}
+            {summary?.[item.count] != null && ` (${summary[item.count].toLocaleString()})`}
           </button>
         ))}
       </div>
@@ -383,7 +424,7 @@ function Admin() {
     <div className="page">
       <header className="page-head">
         <h1>Admin</h1>
-        <p>Hide or delete trips and reviews, and block people who misuse TripFork.</p>
+        <p>Check reported trips, hide or delete trips and reviews, and block people who misuse TripFork.</p>
       </header>
 
       {!authReady ? null : user ? (

@@ -2,6 +2,7 @@ const express = require("express");
 const mongoose = require("mongoose");
 const router = express.Router();
 const Itinerary = require("../models/Itinerary");
+const Report = require("../models/Report");
 const User = require("../models/User");
 const { requireAuth, requireAdmin } = require("../middleware/auth");
 const { ADMIN_UIDS } = require("../config/admins");
@@ -12,6 +13,7 @@ const { presentItineraries } = require("../utils/present");
 router.use(requireAuth, requireAdmin);
 
 const PAGE_SIZE = 20;
+const MAX_REPORTS_SHOWN = 10;
 const MAX_SEARCH_LENGTH = 200;
 
 const PUBLIC_TRIPS = { isPublic: true };
@@ -45,11 +47,32 @@ function handle(message, handler) {
   };
 }
 
+// Pipeline start: one { trip, count, latest } per public trip with reports
+// waiting. Trips that are private or hidden wait too, but nobody can see them.
+const REPORTED_TRIPS = [
+  { $match: { resolved: false } },
+  { $group: { _id: "$trip", count: { $sum: 1 }, latest: { $max: "$createdAt" } } },
+  {
+    $lookup: {
+      from: Itinerary.collection.name,
+      localField: "_id",
+      foreignField: "_id",
+      as: "trip",
+    },
+  },
+  { $unwind: "$trip" },
+  { $match: { "trip.isPublic": true } },
+];
+
+function resolveReports(tripId) {
+  return Report.updateMany({ trip: tripId, resolved: false }, { $set: { resolved: true } });
+}
+
 // GET totals for the top of the admin page
 router.get(
   "/summary",
   handle("Error getting admin totals", async (req, res) => {
-    const [publicTrips, hiddenTrips, people, blockedPeople, reviews] = await Promise.all([
+    const [publicTrips, hiddenTrips, people, blockedPeople, reviews, reported] = await Promise.all([
       Itinerary.countDocuments(PUBLIC_TRIPS),
       Itinerary.countDocuments(HIDDEN_TRIPS),
       User.countDocuments(),
@@ -57,9 +80,11 @@ router.get(
       Itinerary.aggregate([
         { $group: { _id: null, count: { $sum: { $size: { $ifNull: ["$comments", []] } } } } },
       ]),
+      Report.aggregate([...REPORTED_TRIPS, { $count: "count" }]),
     ]);
 
     res.json({
+      reportedTrips: reported[0]?.count || 0,
       publicTrips,
       hiddenTrips,
       people,
@@ -111,6 +136,9 @@ async function setTripHidden(req, res, hidden) {
     ));
 
   if (!trip) return res.status(404).json({ message: "Trip not found" });
+
+  // Either way, an admin has now looked at this trip.
+  await resolveReports(trip._id);
   res.json({ hidden });
 }
 
@@ -124,6 +152,78 @@ router.post(
 router.post(
   "/trips/:id/restore",
   handle("Error restoring trip", (req, res) => setTripHidden(req, res, false))
+);
+
+// GET public trips with reports waiting, most reported first. Query: q, page.
+// Each trip comes with its newest reports and who sent them.
+router.get(
+  "/reports",
+  handle("Error getting reports", async (req, res) => {
+    const page = readPage(req.query);
+    const search = readSearch(req.query);
+
+    const [found] = await Report.aggregate([
+      ...REPORTED_TRIPS,
+      ...(search
+        ? [{ $match: { $or: [{ "trip.title": search }, { "trip.destination": search }] } }]
+        : []),
+      {
+        $facet: {
+          total: [{ $count: "count" }],
+          results: [
+            { $sort: { count: -1, latest: -1, _id: -1 } },
+            { $skip: (page - 1) * PAGE_SIZE },
+            { $limit: PAGE_SIZE },
+          ],
+        },
+      },
+    ]);
+
+    const [trips, reports] = await Promise.all([
+      presentItineraries(found.results.map((item) => item.trip)),
+      Promise.all(
+        found.results.map((item) =>
+          Report.find({ trip: item._id, resolved: false })
+            .sort({ createdAt: -1 })
+            .limit(MAX_REPORTS_SHOWN)
+            .lean()
+        )
+      ),
+    ]);
+
+    const reporters = await User.find(
+      { uid: { $in: reports.flat().map((report) => report.reporterUid) } },
+      "uid name"
+    ).lean();
+    const names = new Map(reporters.map((user) => [user.uid, user.name]));
+
+    const results = trips.map((trip, index) => ({
+      ...trip,
+      reportCount: found.results[index].count,
+      reports: reports[index].map((report) => ({
+        _id: report._id,
+        reason: report.reason,
+        details: report.details || "",
+        date: report.createdAt,
+        reporterUid: report.reporterUid,
+        reporterName: names.get(report.reporterUid) || "",
+      })),
+    }));
+
+    res.json(pageResponse(results, found.total[0]?.count || 0, page));
+  })
+);
+
+// KEEP a reported trip: it stays public and its reports are cleared
+router.post(
+  "/trips/:id/keep",
+  handle("Error clearing reports", async (req, res) => {
+    if (!mongoose.isValidObjectId(req.params.id)) {
+      return res.status(404).json({ message: "Trip not found" });
+    }
+    const { modifiedCount } = await resolveReports(req.params.id);
+    res.json({ resolved: modifiedCount });
+  })
 );
 
 // GET reviews across all trips, newest first. Query: q, page.

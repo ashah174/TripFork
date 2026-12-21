@@ -15,6 +15,7 @@ import { DEFAULT_TRIP_IMAGE, optimizedImageUrl } from "../utils/images";
 import { dayColor, getTripStops } from "../utils/stops";
 import { tagPath } from "../constants/tags";
 import PhotoGallery from "../components/photogallery";
+import ReportButton from "../components/reportbutton";
 import ShareButton from "../components/sharebutton";
 import { EVENTS, track } from "../utils/analytics";
 import BookingLink from "../components/bookinglink";
@@ -624,6 +625,8 @@ function ItineraryDetail() {
             })
           )}
           </section>
+
+          {itinerary.isPublic && !isOwner && <ReportButton key={id} tripId={id} />}
 
           {isAdmin && (
             <button className="btn-admin-delete" onClick={handleAdminDelete}>

@@ -96,6 +96,7 @@ All styles are in `src/App.css`. Colors are CSS variables at the top of that fil
 
 ## Admin Features
 Admins get an **Admin** link in the navbar that opens `/admin`, where they can:
+- See trips that visitors reported and why, then keep, hide or delete them. Reports never hide a trip on their own. People have to sign in to report, can report each trip once, and can send up to 10 reports a day.
 - Search public trips, and hide, restore or delete them
 - Search reviews and delete them
 - Search people, and block or unblock them. Blocking hides all of a person's public trips and stops them from posting. Unblocking lets them post again; restore their trips one at a time from the Hidden list.
